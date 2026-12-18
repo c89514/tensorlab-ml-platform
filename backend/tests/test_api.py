@@ -46,6 +46,18 @@ def test_health(client: TestClient):
     assert r.status_code == 200
     assert r.json()["status"] == "ok"
 
+    # Single-port Cloud Run / SPA serving checks
+    dist_index = BACKEND_DIR.parent / "frontend" / "dist" / "index.html"
+    if dist_index.is_file():
+        root_res = client.get("/")
+        assert root_res.status_code == 200
+        assert "text/html" in root_res.headers.get("content-type", "")
+        deep_res = client.get("/courses/math-and-optimization-ml")
+        assert deep_res.status_code == 200
+        assert "text/html" in deep_res.headers.get("content-type", "")
+    missing_api = client.get("/api/does-not-exist")
+    assert missing_api.status_code == 404
+
 
 def test_auth_3_roles_jwt_alg_none_and_isolation(client: TestClient):
     # Register Student A & Student B

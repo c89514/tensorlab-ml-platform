@@ -1,10 +1,12 @@
 import ast
 import ctypes
-import ctypes.wintypes as wt
 import json
 import os
 import subprocess
 import sys
+
+if sys.platform == "win32":
+    import ctypes.wintypes as wt
 import tempfile
 import threading
 import time
@@ -162,6 +164,10 @@ _allowed_read_roots = [
 _win_dir = os.environ.get("WINDIR") or os.environ.get("SystemRoot")
 if _win_dir:
     _allowed_read_roots.append(str((Path(_win_dir) / "Fonts").resolve()).lower())
+if sys.platform != "win32":
+    for _linux_dir in ("/usr/share/fonts", "/etc/fonts", "/usr/local/lib", "/usr/lib", "/usr/share/zoneinfo"):
+        if Path(_linux_dir).exists():
+            _allowed_read_roots.append(_linux_dir)
 
 _user_phase = False
 _in_load_dataset = False
@@ -564,17 +570,26 @@ def execute_python_code(
             env["PYTHONUTF8"] = "1"
             env["OMP_NUM_THREADS"] = "1"
             env["OPENBLAS_NUM_THREADS"] = "1"
+            env["MKL_NUM_THREADS"] = "1"
+            env["NUMEXPR_NUM_THREADS"] = "1"
 
             t0 = time.perf_counter()
             preexec = None
             if sys.platform != "win32":
                 import resource
 
-                mem_bytes = SANDBOX_MEMORY_LIMIT_MB * 1024 * 1024
+                virt_bytes = max(SANDBOX_MEMORY_LIMIT_MB, 2048) * 1024 * 1024
 
                 def _unix_limits():
-                    resource.setrlimit(resource.RLIMIT_AS, (mem_bytes, mem_bytes))
-                    resource.setrlimit(resource.RLIMIT_NPROC, (16, 16))
+                    for res_type, limits in (
+                        (resource.RLIMIT_AS, (virt_bytes, virt_bytes)),
+                        (resource.RLIMIT_CPU, (timeout + 2, timeout + 2)),
+                        (resource.RLIMIT_FSIZE, (16 * 1024 * 1024, 16 * 1024 * 1024)),
+                    ):
+                        try:
+                            resource.setrlimit(res_type, limits)
+                        except (ValueError, OSError):
+                            pass
 
                 preexec = _unix_limits
 
