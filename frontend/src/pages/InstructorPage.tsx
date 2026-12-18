@@ -1,0 +1,447 @@
+import React, { useEffect, useState } from 'react';
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { BookOpen, Code2, GraduationCap, Plus, Trash2, Users } from 'lucide-react';
+import { apiFetch, DOMAIN_LABELS } from '../api';
+import { useAuth } from '../AuthContext';
+import { CourseSummary, ProblemSummary } from '../types';
+
+interface InstructorAnalytics {
+  summary: {
+    total_students: number;
+    total_courses: number;
+    total_problems: number;
+    total_submissions: number;
+    overall_pass_rate: number;
+  };
+  problem_stats: {
+    id: number;
+    slug: string;
+    title: string;
+    difficulty: string;
+    domain_label: string;
+    submissions_count: number;
+    pass_rate: number;
+    avg_score: number;
+  }[];
+  recent_submissions: {
+    id: number;
+    student_name: string;
+    student_email: string;
+    problem_title: string;
+    status: string;
+    score: number;
+    runtime_ms: number;
+    created_at: string;
+  }[];
+}
+
+export function InstructorPage() {
+  const { user } = useAuth();
+  const [tab, setTab] = useState<'overview' | 'courses' | 'problems'>('overview');
+  const [analytics, setAnalytics] = useState<InstructorAnalytics | null>(null);
+  const [courses, setCourses] = useState<CourseSummary[]>([]);
+  const [problems, setProblems] = useState<ProblemSummary[]>([]);
+  const [msg, setMsg] = useState('');
+
+  const [cTitle, setCTitle] = useState('');
+  const [cSlug, setCSlug] = useState('');
+  const [cDesc, setCDesc] = useState('');
+  const [cLevel, setCLevel] = useState('beginner');
+  const [cDomain, setCDomain] = useState('supervised_ml');
+
+  const [pTitle, setPTitle] = useState('');
+  const [pSlug, setPSlug] = useState('');
+  const [pDiff, setPDiff] = useState('beginner');
+  const [pDomain, setPDomain] = useState('linear_algebra');
+  const [pDesc, setPDesc] = useState('');
+  const [pStarter, setPStarter] = useState('import numpy as np\n\ndef solve(x):\n    pass\n');
+  const [pTestCode, setPTestCode] = useState('assert solve(2) == 4');
+
+  const refreshAll = () => {
+    if (!user || user.role !== 'instructor') return;
+    apiFetch<InstructorAnalytics>('/analytics/instructor').then(setAnalytics).catch(() => {});
+    apiFetch<CourseSummary[]>('/courses').then(setCourses).catch(() => {});
+    apiFetch<ProblemSummary[]>('/problems').then(setProblems).catch(() => {});
+  };
+
+  useEffect(() => {
+    refreshAll();
+  }, [user]);
+
+  if (!user || user.role !== 'instructor') {
+    return (
+      <div className="max-w-2xl mx-auto px-4 py-16 text-center space-y-3">
+        <GraduationCap className="w-10 h-10 text-[#1D4ED8] mx-auto" />
+        <h1 className="text-[22px] font-bold text-slate-950">Khu vực dành riêng cho Giảng viên</h1>
+        <p className="text-[14px] text-slate-600">
+          Vui lòng đăng nhập bằng tài khoản Giảng viên (vd: Demo Giảng viên) để quản lý khóa học, bài tập và thống kê lớp.
+        </p>
+      </div>
+    );
+  }
+
+  const handleCreateCourse = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setMsg('');
+    await apiFetch('/courses', {
+      method: 'POST',
+      body: JSON.stringify({
+        slug: cSlug,
+        title: cTitle,
+        description: cDesc,
+        level: cLevel,
+        category: DOMAIN_LABELS[cDomain] || 'Học máy',
+        skill_domain: cDomain,
+      }),
+    });
+    setCTitle('');
+    setCSlug('');
+    setCDesc('');
+    setMsg('Đã tạo khóa học mới thành công.');
+    refreshAll();
+  };
+
+  const handleDeleteCourse = async (id: number) => {
+    await apiFetch(`/courses/${id}`, { method: 'DELETE' });
+    refreshAll();
+  };
+
+  const handleCreateProblem = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setMsg('');
+    await apiFetch('/problems', {
+      method: 'POST',
+      body: JSON.stringify({
+        slug: pSlug,
+        title: pTitle,
+        difficulty: pDiff,
+        category: DOMAIN_LABELS[pDomain] || 'Học máy',
+        skill_domain: pDomain,
+        description_md: pDesc,
+        starter_code: pStarter,
+        solution_code: pStarter,
+        test_cases: [{ name: 'Kiểm thử cơ bản', code: pTestCode, is_hidden: false, weight: 100 }],
+      }),
+    });
+    setPTitle('');
+    setPSlug('');
+    setPDesc('');
+    setMsg('Đã thêm bài tập lập trình mới thành công.');
+    refreshAll();
+  };
+
+  const handleDeleteProblem = async (id: number) => {
+    await apiFetch(`/problems/${id}`, { method: 'DELETE' });
+    refreshAll();
+  };
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4 pb-5 border-b border-slate-200">
+        <div>
+          <h1 className="text-[24px] sm:text-[28px] font-bold tracking-[-0.02em] text-slate-950">
+            Studio quản lý Giảng viên
+          </h1>
+          <p className="text-[14px] text-slate-600 mt-1">
+            Quản trị khóa học, ngân hàng bài tập lập trình và theo dõi kết quả lớp học.
+          </p>
+        </div>
+
+        <div className="inline-flex bg-slate-100 p-1 rounded-lg border border-slate-200">
+          {[
+            { id: 'overview', label: 'Thống kê lớp học', icon: Users },
+            { id: 'courses', label: 'Quản lý khóa học', icon: BookOpen },
+            { id: 'problems', label: 'Quản lý bài tập', icon: Code2 },
+          ].map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setTab(t.id as typeof tab)}
+              className={`px-3 py-1.5 rounded-md text-[13px] font-medium flex items-center gap-1.5 transition-colors ease-lab ${
+                tab === t.id
+                  ? 'bg-white text-slate-950 font-semibold shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <t.icon className="w-3.5 h-3.5" /> {t.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {msg && (
+        <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-[13px]">
+          {msg}
+        </div>
+      )}
+
+      {tab === 'overview' && analytics && (
+        <div className="space-y-6">
+          <div className="bg-white border border-slate-200 rounded-xl grid grid-cols-2 lg:grid-cols-5 divide-y lg:divide-y-0 lg:divide-x divide-slate-200 tabular-nums">
+            {[
+              { label: 'Học viên', val: analytics.summary.total_students },
+              { label: 'Khóa học', val: analytics.summary.total_courses },
+              { label: 'Bài tập ML', val: analytics.summary.total_problems },
+              { label: 'Lượt nộp bài', val: analytics.summary.total_submissions },
+              { label: 'Tỷ lệ đạt chung', val: `${analytics.summary.overall_pass_rate}%` },
+            ].map((k) => (
+              <div key={k.label} className="p-4">
+                <div className="text-[13px] text-slate-500">{k.label}</div>
+                <div className="text-[24px] font-bold text-slate-950 mt-1">{k.val}</div>
+              </div>
+            ))}
+          </div>
+
+          <div className="bg-white border border-slate-200 rounded-xl p-6">
+            <h2 className="text-[16px] font-bold text-slate-950 mb-4">
+              Điểm trung bình &amp; tỷ lệ đạt theo từng bài tập
+            </h2>
+            <div className="h-64 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={analytics.problem_stats}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                  <XAxis dataKey="slug" stroke="#64748B" fontSize={10} />
+                  <YAxis domain={[0, 100]} stroke="#64748B" fontSize={11} />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: '#FFFFFF',
+                      borderColor: '#CBD5E1',
+                      borderRadius: '8px',
+                      fontSize: '12px',
+                      color: '#0F172A',
+                    }}
+                  />
+                  <Bar dataKey="avg_score" name="Điểm TB" fill="#1D4ED8" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="pass_rate" name="Tỷ lệ đạt (%)" fill="#10B981" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+          <div className="bg-white border border-slate-200 rounded-xl p-6">
+            <h2 className="text-[16px] font-bold text-slate-950 mb-3">
+              Bài nộp gần nhất của học viên
+            </h2>
+            <div className="overflow-x-auto">
+              <table className="w-full text-[13px] text-left tabular-nums">
+                <thead>
+                  <tr className="border-b border-slate-200 text-slate-500 font-semibold">
+                    <th className="py-2.5">Học viên</th>
+                    <th className="py-2.5">Bài tập</th>
+                    <th className="py-2.5">Trạng thái</th>
+                    <th className="py-2.5">Điểm</th>
+                    <th className="py-2.5 text-right">Thời gian</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {analytics.recent_submissions.map((s) => (
+                    <tr key={s.id}>
+                      <td className="py-2.5 text-slate-950 font-semibold">{s.student_name}</td>
+                      <td className="py-2.5 text-slate-700">{s.problem_title}</td>
+                      <td className="py-2.5">
+                        <span
+                          className={`px-2 py-0.5 rounded text-[12px] font-medium ${
+                            s.status === 'passed'
+                              ? 'bg-emerald-50 text-emerald-700'
+                              : 'bg-rose-50 text-rose-700'
+                          }`}
+                        >
+                          {s.status}
+                        </span>
+                      </td>
+                      <td className="py-2.5 font-semibold text-[#1D4ED8]">{s.score}</td>
+                      <td className="py-2.5 text-right text-slate-500">{s.runtime_ms} ms</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {tab === 'courses' && (
+        <div className="grid lg:grid-cols-12 gap-6 items-start">
+          <form
+            onSubmit={handleCreateCourse}
+            className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-5 space-y-3"
+          >
+            <h2 className="text-[16px] font-bold text-slate-950 flex items-center gap-1.5">
+              <Plus className="w-4 h-4 text-[#1D4ED8]" /> Tạo khóa học mới
+            </h2>
+            <input
+              required
+              placeholder="Tên khóa học"
+              value={cTitle}
+              onChange={(e) => setCTitle(e.target.value)}
+              className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-[13px] text-slate-900"
+            />
+            <input
+              required
+              placeholder="Slug (vd: tree-ensemble-ml)"
+              value={cSlug}
+              onChange={(e) => setCSlug(e.target.value)}
+              className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-[13px] text-slate-900"
+            />
+            <div className="grid grid-cols-2 gap-2">
+              <select
+                value={cLevel}
+                onChange={(e) => setCLevel(e.target.value)}
+                className="px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-[13px] text-slate-900"
+              >
+                <option value="beginner">Cơ bản</option>
+                <option value="intermediate">Trung cấp</option>
+                <option value="advanced">Nâng cao</option>
+              </select>
+              <select
+                value={cDomain}
+                onChange={(e) => setCDomain(e.target.value)}
+                className="px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-[13px] text-slate-900"
+              >
+                {Object.entries(DOMAIN_LABELS).map(([k, v]) => (
+                  <option key={k} value={k}>
+                    {v}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <textarea
+              required
+              rows={3}
+              placeholder="Mô tả khóa học..."
+              value={cDesc}
+              onChange={(e) => setCDesc(e.target.value)}
+              className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-[13px] text-slate-900"
+            />
+            <button
+              type="submit"
+              className="w-full py-2.5 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white font-semibold text-[13px] transition-colors ease-lab"
+            >
+              Thêm khóa học
+            </button>
+          </form>
+
+          <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl divide-y divide-slate-200">
+            {courses.map((c) => (
+              <div key={c.id} className="p-4 flex items-center justify-between gap-3">
+                <div>
+                  <div className="font-semibold text-[14px] text-slate-950">{c.title}</div>
+                  <div className="text-[12px] text-slate-500 mt-0.5 tabular-nums">
+                    {c.slug} · {c.total_lessons} bài giảng · {c.total_problems} bài tập
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleDeleteCourse(c.id)}
+                  className="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-slate-100 transition-colors ease-lab"
+                  title="Xóa khóa học"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {tab === 'problems' && (
+        <div className="grid lg:grid-cols-12 gap-6 items-start">
+          <form
+            onSubmit={handleCreateProblem}
+            className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-5 space-y-3"
+          >
+            <h2 className="text-[16px] font-bold text-slate-950 flex items-center gap-1.5">
+              <Plus className="w-4 h-4 text-[#1D4ED8]" /> Tạo bài tập lập trình mới
+            </h2>
+            <input
+              required
+              placeholder="Tên bài tập"
+              value={pTitle}
+              onChange={(e) => setPTitle(e.target.value)}
+              className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-[13px] text-slate-900"
+            />
+            <input
+              required
+              placeholder="Slug (vd: cosine-similarity)"
+              value={pSlug}
+              onChange={(e) => setPSlug(e.target.value)}
+              className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-[13px] text-slate-900"
+            />
+            <div className="grid grid-cols-2 gap-2">
+              <select
+                value={pDiff}
+                onChange={(e) => setPDiff(e.target.value)}
+                className="px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-[13px] text-slate-900"
+              >
+                <option value="beginner">Cơ bản</option>
+                <option value="intermediate">Trung cấp</option>
+                <option value="advanced">Nâng cao</option>
+              </select>
+              <select
+                value={pDomain}
+                onChange={(e) => setPDomain(e.target.value)}
+                className="px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-[13px] text-slate-900"
+              >
+                {Object.entries(DOMAIN_LABELS).map(([k, v]) => (
+                  <option key={k} value={k}>
+                    {v}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <textarea
+              required
+              rows={3}
+              placeholder="Đề bài (hỗ trợ Markdown & LaTeX)..."
+              value={pDesc}
+              onChange={(e) => setPDesc(e.target.value)}
+              className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-[13px] text-slate-900"
+            />
+            <textarea
+              required
+              rows={3}
+              placeholder="Starter code"
+              value={pStarter}
+              onChange={(e) => setPStarter(e.target.value)}
+              className="w-full px-3 py-2 rounded-lg bg-[#0E1117] border border-slate-800 text-[13px] font-mono text-slate-100"
+            />
+            <input
+              required
+              placeholder="Assertion test case (vd: assert solve(2) == 4)"
+              value={pTestCode}
+              onChange={(e) => setPTestCode(e.target.value)}
+              className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-[13px] font-mono text-slate-900"
+            />
+            <button
+              type="submit"
+              className="w-full py-2.5 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white font-semibold text-[13px] transition-colors ease-lab"
+            >
+              Thêm bài tập
+            </button>
+          </form>
+
+          <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl divide-y divide-slate-200">
+            {problems.map((p) => (
+              <div key={p.id} className="p-4 flex items-center justify-between gap-3">
+                <div>
+                  <div className="font-semibold text-[14px] text-slate-950">{p.title}</div>
+                  <div className="text-[12px] text-slate-500 mt-0.5 tabular-nums">
+                    {p.slug} · {DOMAIN_LABELS[p.skill_domain] || p.skill_domain} · +{p.xp_reward} XP
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleDeleteProblem(p.id)}
+                  className="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-slate-100 transition-colors ease-lab"
+                  title="Xóa bài tập"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
