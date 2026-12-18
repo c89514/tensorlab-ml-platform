@@ -1,9 +1,20 @@
+import json
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from ..auth import get_current_user, require_instructor
 from ..database import get_db
-from ..models import Course, Lesson, LessonProgress, Problem, QuizAttempt, Submission, User
+from ..models import (
+    Course,
+    CourseEnrollment,
+    Lesson,
+    LessonProgress,
+    PlacementAssessment,
+    Problem,
+    QuizAttempt,
+    Submission,
+    User,
+)
 from ..recommender import DOMAIN_LABELS, evaluate_recommender_vs_baseline, get_recommendations
 
 router = APIRouter(prefix="/api/analytics", tags=["Analytics"])
@@ -93,6 +104,36 @@ def get_student_dashboard(
 
     quiz_attempts = db.query(QuizAttempt).filter(QuizAttempt.user_id == current_user.id).count()
 
+    latest_placement = (
+        db.query(PlacementAssessment)
+        .filter(PlacementAssessment.user_id == current_user.id)
+        .order_by(PlacementAssessment.created_at.desc())
+        .first()
+    )
+    placement_summary = None
+    if latest_placement:
+        rec_slugs = json.loads(latest_placement.recommended_courses_json or "[]")
+        courses_by_slug = {c.slug: c for c in courses}
+        enrolled_ids = {
+            e.course_id
+            for e in db.query(CourseEnrollment).filter(CourseEnrollment.user_id == current_user.id).all()
+        }
+        placement_summary = {
+            "determined_level": latest_placement.determined_level,
+            "score_pct": latest_placement.score_pct,
+            "recommended_courses": [
+                {
+                    "id": courses_by_slug[s].id,
+                    "slug": courses_by_slug[s].slug,
+                    "title": courses_by_slug[s].title,
+                    "level": courses_by_slug[s].level,
+                    "enrolled": courses_by_slug[s].id in enrolled_ids,
+                }
+                for s in rec_slugs
+                if s in courses_by_slug
+            ],
+        }
+
     return {
         "user": {
             "id": current_user.id,
@@ -101,7 +142,10 @@ def get_student_dashboard(
             "role": current_user.role,
             "xp": current_user.xp,
             "streak_days": current_user.streak_days,
+            "onboarding_completed": current_user.onboarding_completed,
+            "placement_level": current_user.placement_level,
         },
+        "placement_assessment": placement_summary,
         "kpis": {
             "xp": current_user.xp,
             "streak_days": current_user.streak_days,

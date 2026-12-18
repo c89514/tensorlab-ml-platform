@@ -5,6 +5,8 @@ export interface User {
   role: 'student' | 'instructor' | 'admin';
   xp: number;
   streak_days: number;
+  onboarding_completed?: boolean;
+  placement_level?: string;
   created_at?: string;
 }
 
@@ -215,6 +217,17 @@ export interface Recommendation {
 
 export interface DashboardData {
   user: User;
+  placement_assessment?: {
+    determined_level: string;
+    score_pct: number;
+    recommended_courses: {
+      id: number;
+      slug: string;
+      title: string;
+      level: string;
+      enrolled: boolean;
+    }[];
+  } | null;
   kpis: {
     xp: number;
     streak_days: number;

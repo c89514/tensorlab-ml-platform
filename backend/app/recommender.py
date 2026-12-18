@@ -2,7 +2,16 @@ import json
 from typing import Any
 from sqlalchemy.orm import Session
 
-from .models import Course, Lesson, LessonProgress, Problem, Quiz, QuizAttempt, Submission
+from .models import (
+    Course,
+    Lesson,
+    LessonProgress,
+    PlacementAssessment,
+    Problem,
+    Quiz,
+    QuizAttempt,
+    Submission,
+)
 
 SKILL_DOMAINS: list[dict[str, Any]] = [
     {
@@ -78,6 +87,19 @@ def compute_skill_mastery(db: Session, user_id: int) -> tuple[list[dict[str, Any
         if qa.score > prev:
             best_quiz_score[qa.quiz_id] = qa.score
 
+    latest_placement = (
+        db.query(PlacementAssessment)
+        .filter(PlacementAssessment.user_id == user_id)
+        .order_by(PlacementAssessment.created_at.desc())
+        .first()
+    )
+    placement_domain_scores: dict[str, float] = {}
+    if latest_placement:
+        try:
+            placement_domain_scores = json.loads(latest_placement.domain_scores_json or "{}")
+        except Exception:
+            placement_domain_scores = {}
+
     mastery_list: list[dict[str, Any]] = []
     for domain in SKILL_DOMAINS:
         key = domain["key"]
@@ -117,6 +139,8 @@ def compute_skill_mastery(db: Session, user_id: int) -> tuple[list[dict[str, Any
             lesson_pct = coding_avg
 
         mastery = round(0.70 * coding_avg + 0.20 * quiz_avg + 0.10 * lesson_pct, 1)
+        if mastery == 0.0 and key in placement_domain_scores:
+            mastery = round(float(placement_domain_scores[key]), 1)
         mastery_list.append(
             {
                 "domain": key,

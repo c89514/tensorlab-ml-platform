@@ -14,6 +14,7 @@ from ..auth import (
 from ..database import get_db
 from ..models import PasswordResetToken, User
 from ..schemas import (
+    AdminCreateUserRequest,
     AdminRoleUpdateRequest,
     AuthResponse,
     ChangePasswordRequest,
@@ -36,15 +37,17 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)):
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Email này đã được đăng ký.",
         )
-    # Self-registration allows student or instructor, never admin
-    role = payload.role if payload.role in ("student", "instructor") else "student"
+    # Public self-registration strictly creates 'student' accounts;
+    # instructor/admin accounts are provisioned only by Admin.
     user = User(
         email=email,
         full_name=payload.full_name.strip(),
         password_hash=hash_password(payload.password),
-        role=role,
+        role="student",
         xp=0,
         streak_days=1,
+        onboarding_completed=False,
+        placement_level="",
     )
     db.add(user)
     db.commit()
@@ -147,6 +150,33 @@ def list_users_admin(
 ):
     users = db.query(User).order_by(User.id.asc()).all()
     return [UserOut.model_validate(u) for u in users]
+
+
+@router.post("/admin/users", response_model=UserOut, status_code=status.HTTP_201_CREATED)
+def create_user_admin(
+    payload: AdminCreateUserRequest,
+    db: Session = Depends(get_db),
+    _admin: User = Depends(require_admin),
+):
+    email = payload.email.strip().lower()
+    if db.query(User).filter(User.email == email).first():
+        raise HTTPException(status_code=400, detail="Email này đã được đăng ký.")
+    if payload.role not in ("student", "instructor", "admin"):
+        raise HTTPException(status_code=400, detail="Vai trò không hợp lệ.")
+    user = User(
+        email=email,
+        full_name=payload.full_name.strip(),
+        password_hash=hash_password(payload.password),
+        role=payload.role,
+        xp=0,
+        streak_days=1,
+        onboarding_completed=(payload.role != "student"),
+        placement_level="",
+    )
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+    return UserOut.model_validate(user)
 
 
 @router.patch("/admin/users/{user_id}/role", response_model=UserOut)

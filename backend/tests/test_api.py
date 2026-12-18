@@ -36,14 +36,18 @@ def test_auth_3_roles_jwt_alg_none_and_isolation(client: TestClient):
     # Register Student A & Student B
     email_a = "student_a_iso@tensorlab.vn"
     email_b = "student_b_iso@tensorlab.vn"
-    for em, name in [(email_a, "Học viên A"), (email_b, "Học viên B")]:
+    for em, name, attempted_role in [
+        (email_a, "Học viên A", "admin"),
+        (email_b, "Học viên B", "instructor"),
+    ]:
         r = client.post(
             "/api/auth/register",
-            json={"email": em, "full_name": name, "password": "secret123", "role": "admin"},
+            json={"email": em, "full_name": name, "password": "secret123", "role": attempted_role},
         )
-        # Even if client tries role='admin', self-registration must force 'student'
+        # Even if client sends role='admin' or 'instructor', self-registration must force 'student'
         if r.status_code == 200:
             assert r.json()["user"]["role"] == "student"
+            assert r.json()["user"]["onboarding_completed"] is False
 
     headers_a = _login(client, email_a, "secret123")
     headers_b = _login(client, email_b, "secret123")
@@ -73,11 +77,80 @@ def test_auth_3_roles_jwt_alg_none_and_isolation(client: TestClient):
     assert "recommender_eval" in inst_ok.json()
     assert client.get("/api/admin/users", headers=inst_headers).status_code == 403
 
-    # Admin accesses both admin users and instructor analytics
+    # Admin accesses admin users and can provision an instructor account
     admin_headers = _login(client, "admin@tensorlab.vn", "123456")
     users_res = client.get("/api/admin/users", headers=admin_headers)
     assert users_res.status_code == 200
     assert any(u["role"] == "admin" for u in users_res.json())
+
+    # Student and Instructor cannot call POST /api/admin/users
+    new_gv_payload = {
+        "email": "gv_provisioned@tensorlab.vn",
+        "full_name": "Giảng viên Mới",
+        "password": "password123",
+        "role": "instructor",
+    }
+    assert client.post("/api/admin/users", json=new_gv_payload, headers=headers_a).status_code == 403
+    assert client.post("/api/admin/users", json=new_gv_payload, headers=inst_headers).status_code == 403
+    created_gv = client.post("/api/admin/users", json=new_gv_payload, headers=admin_headers)
+    assert created_gv.status_code == 201
+    assert created_gv.json()["role"] == "instructor"
+    assert created_gv.json()["onboarding_completed"] is True
+
+
+def test_onboarding_placement_assessment_and_course_recommendations(client: TestClient):
+    email = "onboard_student@tensorlab.vn"
+    reg = client.post(
+        "/api/auth/register",
+        json={"email": email, "full_name": "Học viên Đầu vào", "password": "password123"},
+    )
+    assert reg.status_code == 200
+    assert reg.json()["user"]["onboarding_completed"] is False
+    h = {"Authorization": f"Bearer {reg.json()['access_token']}"}
+
+    # Fetch questions without leaking correct_index
+    get_res = client.get("/api/onboarding/assessment", headers=h)
+    assert get_res.status_code == 200
+    qs = get_res.json()["questions"]
+    assert len(qs) == 6
+    assert all("correct_index" not in q for q in qs)
+
+    # Submit beginner answers (all wrong)
+    beg_res = client.post(
+        "/api/onboarding/assessment",
+        json={
+            "background": "none",
+            "learning_goal": "foundations",
+            "answers": [0, 1, 0, 0, 0, 0],
+            "auto_enroll": False,
+        },
+        headers=h,
+    )
+    assert beg_res.status_code == 200
+    assert beg_res.json()["determined_level"] == "beginner"
+    assert len(beg_res.json()["recommended_courses"]) >= 2
+    assert beg_res.json()["user"]["onboarding_completed"] is True
+
+    # Submit all-correct answers with ml_experience -> advanced + auto_enroll
+    adv_res = client.post(
+        "/api/onboarding/assessment",
+        json={
+            "background": "ml_experience",
+            "learning_goal": "deep_learning_papers",
+            "answers": [1, 0, 1, 1, 1, 1],
+            "auto_enroll": True,
+        },
+        headers=h,
+    )
+    assert adv_res.status_code == 200
+    assert adv_res.json()["determined_level"] == "advanced"
+    assert adv_res.json()["score_pct"] == 100.0
+    assert all(c["enrolled"] is True for c in adv_res.json()["recommended_courses"])
+
+    # Dashboard reflects placement assessment summary & diagnostic baseline in radar
+    dash = client.get("/api/analytics/dashboard", headers=h).json()
+    assert dash["placement_assessment"]["determined_level"] == "advanced"
+    assert any(m["mastery"] > 0 for m in dash["skill_mastery"])
 
     # Reject JWT alg: none forgery
     fake_hdr = base64.urlsafe_b64encode(b'{"alg":"none","typ":"JWT"}').rstrip(b"=").decode()

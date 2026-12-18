@@ -12,7 +12,6 @@ export function AuthPage() {
   const [email, setEmail] = useState('');
   const [fullName, setFullName] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState<'student' | 'instructor'>('student');
   const [resetToken, setResetToken] = useState('');
   const [generatedToken, setGeneratedToken] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -28,10 +27,13 @@ export function AuthPage() {
     try {
       if (mode === 'login') {
         const u = await login(email, password);
-        navigate(u.role === 'admin' ? '/admin' : u.role === 'instructor' ? '/instructor' : '/dashboard');
+        if (u.role === 'admin') navigate('/admin');
+        else if (u.role === 'instructor') navigate('/instructor');
+        else if (u.onboarding_completed === false) navigate('/onboarding');
+        else navigate('/dashboard');
       } else if (mode === 'register') {
-        const u = await register(email, fullName, password, role);
-        navigate(u.role === 'instructor' ? '/instructor' : '/dashboard');
+        await register(email, fullName, password);
+        navigate('/onboarding');
       } else if (!generatedToken && !resetToken) {
         const res = await apiFetch<{ message: string; reset_token: string | null }>('/auth/forgot-password', {
           method: 'POST',
@@ -208,20 +210,6 @@ export function AuthPage() {
             </>
           )}
 
-          {mode === 'register' && (
-            <div>
-              <label className="block text-[13px] font-medium text-slate-700 mb-1">Vai trò</label>
-              <select
-                value={role}
-                onChange={(e) => setRole(e.target.value as 'student' | 'instructor')}
-                className="w-full px-3.5 py-2.5 rounded-lg bg-white border border-slate-300 text-[14px] text-slate-900 focus:outline-none focus:border-[#1D4ED8]"
-              >
-                <option value="student">Học viên</option>
-                <option value="instructor">Giảng viên</option>
-              </select>
-            </div>
-          )}
-
           <button
             type="submit"
             disabled={busy}
@@ -232,11 +220,17 @@ export function AuthPage() {
               : mode === 'login'
                 ? 'Đăng nhập'
                 : mode === 'register'
-                  ? 'Tạo tài khoản'
+                  ? 'Tạo tài khoản Học viên'
                   : generatedToken
                     ? 'Đặt lại mật khẩu'
                     : 'Lấy mã khôi phục'}
           </button>
+
+          {mode === 'register' && (
+            <p className="text-[12px] text-slate-500 text-center">
+              Tài khoản đăng ký mới mặc định có vai trò Học viên và được chuyển tới bài đánh giá trình độ đầu vào. Tài khoản Giảng viên do Quản trị viên cấp.
+            </p>
+          )}
         </form>
 
         <div className="mt-6 pt-5 border-t border-slate-200 space-y-2.5">

@@ -8,6 +8,7 @@ from .routers import (
     auth_router,
     courses_router,
     datasets_router,
+    onboarding_router,
     problems_router,
 )
 from .seed import seed_database
@@ -39,6 +40,7 @@ app.add_middleware(
 )
 
 app.include_router(auth_router.router)
+app.include_router(onboarding_router.router)
 app.include_router(courses_router.router)
 app.include_router(problems_router.router)
 app.include_router(datasets_router.router)

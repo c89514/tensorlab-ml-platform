@@ -202,6 +202,8 @@ def seed_database(db: Session) -> None:
             role="student",
             xp=260,
             streak_days=5,
+            onboarding_completed=True,
+            placement_level="intermediate",
         )
         db.add(student)
 
@@ -214,6 +216,7 @@ def seed_database(db: Session) -> None:
             role="instructor",
             xp=1200,
             streak_days=14,
+            onboarding_completed=True,
         )
         db.add(instructor)
 
@@ -226,6 +229,7 @@ def seed_database(db: Session) -> None:
             role="admin",
             xp=1500,
             streak_days=30,
+            onboarding_completed=True,
         )
         db.add(admin)
     db.commit()

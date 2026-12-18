@@ -9,6 +9,7 @@ import { DashboardPage } from './pages/DashboardPage';
 import { DatasetsPage } from './pages/DatasetsPage';
 import { HomePage } from './pages/HomePage';
 import { InstructorPage } from './pages/InstructorPage';
+import { OnboardingPage } from './pages/OnboardingPage';
 import { PlaygroundPage } from './pages/PlaygroundPage';
 import { ProblemWorkspacePage } from './pages/ProblemWorkspacePage';
 import { ProblemsPage } from './pages/ProblemsPage';
@@ -24,6 +25,7 @@ export function App() {
             <Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/auth" element={<AuthPage />} />
+              <Route path="/onboarding" element={<OnboardingPage />} />
               <Route path="/profile" element={<ProfilePage />} />
               <Route path="/admin" element={<AdminPage />} />
               <Route path="/dashboard" element={<DashboardPage />} />

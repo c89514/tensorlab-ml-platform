@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { ShieldCheck, Trash2 } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Plus, ShieldCheck, Trash2 } from 'lucide-react';
 import { apiFetch } from '../api';
 import { useAuth } from '../AuthContext';
 import { User } from '../types';
@@ -26,6 +26,12 @@ export function AdminPage() {
   const [recEval, setRecEval] = useState<RecommenderEval | null>(null);
   const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
+
+  // Create new instructor/admin/student form
+  const [newEmail, setNewEmail] = useState('');
+  const [newName, setNewName] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [newRole, setNewRole] = useState<'instructor' | 'admin' | 'student'>('instructor');
 
   const loadData = () => {
     if (!user || user.role !== 'admin') return;
@@ -76,6 +82,30 @@ export function AdminPage() {
     }
   };
 
+  const handleCreateUser = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setMsg('');
+    setErr('');
+    try {
+      await apiFetch('/admin/users', {
+        method: 'POST',
+        body: JSON.stringify({
+          email: newEmail,
+          full_name: newName,
+          password: newPassword,
+          role: newRole,
+        }),
+      });
+      setNewEmail('');
+      setNewName('');
+      setNewPassword('');
+      setMsg(`Đã tạo tài khoản ${newRole} thành công.`);
+      loadData();
+    } catch (ex) {
+      setErr(ex instanceof Error ? ex.message : 'Không thể tạo tài khoản.');
+    }
+  };
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
       <div className="pb-4 border-b border-slate-200">
@@ -89,6 +119,54 @@ export function AdminPage() {
 
       {msg && <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-[13px]">{msg}</div>}
       {err && <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-[13px]">{err}</div>}
+
+      <form onSubmit={handleCreateUser} className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
+        <h2 className="text-[16px] font-bold text-slate-950 flex items-center gap-1.5">
+          <Plus className="w-4 h-4 text-[#1D4ED8]" /> Cấp tài khoản Giảng viên / Quản trị viên mới
+        </h2>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <input
+            type="text"
+            required
+            placeholder="Họ và tên"
+            value={newName}
+            onChange={(e) => setNewName(e.target.value)}
+            className="px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-[13px] text-slate-900"
+          />
+          <input
+            type="email"
+            required
+            placeholder="Email (vd: gv2@tensorlab.vn)"
+            value={newEmail}
+            onChange={(e) => setNewEmail(e.target.value)}
+            className="px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-[13px] text-slate-900"
+          />
+          <input
+            type="password"
+            required
+            minLength={6}
+            placeholder="Mật khẩu (>= 6 ký tự)"
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+            className="px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-[13px] text-slate-900"
+          />
+          <select
+            value={newRole}
+            onChange={(e) => setNewRole(e.target.value as 'instructor' | 'admin' | 'student')}
+            className="px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-[13px] text-slate-900"
+          >
+            <option value="instructor">Giảng viên (instructor)</option>
+            <option value="admin">Quản trị viên (admin)</option>
+            <option value="student">Học viên (student)</option>
+          </select>
+          <button
+            type="submit"
+            className="px-4 py-2 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white font-semibold text-[13px] transition-colors ease-lab"
+          >
+            Tạo tài khoản
+          </button>
+        </div>
+      </form>
 
       <div className="bg-white border border-slate-200 rounded-xl p-6">
         <h2 className="text-[16px] font-bold text-slate-950 mb-3">

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import {
   Area,
   AreaChart,
@@ -64,6 +64,10 @@ export function DashboardPage() {
     );
   }
 
+  if (user.role === 'student' && user.onboarding_completed === false) {
+    return <Navigate to="/onboarding" replace />;
+  }
+
   if (loading || !data) {
     return (
       <div className="max-w-7xl mx-auto px-4 py-12 text-slate-500 text-[14px]">
@@ -124,6 +128,39 @@ export function DashboardPage() {
           </div>
         </div>
       </div>
+
+      {/* Placement Assessment Recommended Courses */}
+      {data.placement_assessment && data.placement_assessment.recommended_courses.length > 0 && (
+        <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-[16px] font-bold text-slate-950">
+                Khóa học cần thiết từ đánh giá trình độ đầu vào ({LEVEL_LABELS[data.placement_assessment.determined_level] || data.placement_assessment.determined_level})
+              </h2>
+              <p className="text-[13px] text-slate-500">
+                Kết quả chẩn đoán đầu vào: {data.placement_assessment.score_pct}%
+              </p>
+            </div>
+            <Link to="/onboarding" className="text-[13px] font-semibold text-[#1D4ED8] hover:underline">
+              Làm lại bài đánh giá
+            </Link>
+          </div>
+          <div className="grid sm:grid-cols-3 gap-3">
+            {data.placement_assessment.recommended_courses.map((rc) => (
+              <Link
+                key={rc.id}
+                to={`/courses/${rc.slug}`}
+                className="p-3.5 rounded-lg border border-slate-200 hover:border-[#1D4ED8]/50 bg-slate-50/70 transition-colors ease-lab"
+              >
+                <div className="text-[12px] text-slate-500">
+                  {LEVEL_LABELS[rc.level] || rc.level} {rc.enrolled ? '· Đã ghi danh' : ''}
+                </div>
+                <div className="font-semibold text-[14px] text-slate-950 mt-0.5">{rc.title}</div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Adaptive Recommendations */}
       <section className="space-y-3">

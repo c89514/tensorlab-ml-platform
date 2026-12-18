@@ -19,6 +19,8 @@ class User(Base):
     role: Mapped[str] = mapped_column(String(32), default="student", nullable=False)
     xp: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     streak_days: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    onboarding_completed: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    placement_level: Mapped[str] = mapped_column(String(32), default="", nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
     submissions: Mapped[list["Submission"]] = relationship(back_populates="user", cascade="all, delete-orphan")
@@ -194,3 +196,17 @@ class PasswordResetToken(Base):
     token: Mapped[str] = mapped_column(String(128), unique=True, index=True, nullable=False)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     used: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+
+
+class PlacementAssessment(Base):
+    __tablename__ = "placement_assessments"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    background: Mapped[str] = mapped_column(String(64), nullable=False)
+    learning_goal: Mapped[str] = mapped_column(String(64), nullable=False)
+    score_pct: Mapped[float] = mapped_column(Float, default=0.0)
+    determined_level: Mapped[str] = mapped_column(String(32), nullable=False)
+    domain_scores_json: Mapped[str] = mapped_column(Text, default="{}")
+    recommended_courses_json: Mapped[str] = mapped_column(Text, default="[]")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

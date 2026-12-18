@@ -8,7 +8,7 @@ class RegisterRequest(BaseModel):
     email: str = Field(..., min_length=3, max_length=255)
     full_name: str = Field(..., min_length=2, max_length=255)
     password: str = Field(..., min_length=4, max_length=128)
-    role: str = Field(default="student")
+    role: Optional[str] = None
 
 
 class LoginRequest(BaseModel):
@@ -23,6 +23,8 @@ class UserOut(BaseModel):
     role: str
     xp: int
     streak_days: int
+    onboarding_completed: bool = False
+    placement_level: str = ""
     created_at: datetime
 
     model_config = {"from_attributes": True}
@@ -54,6 +56,20 @@ class ResetPasswordRequest(BaseModel):
 
 class AdminRoleUpdateRequest(BaseModel):
     role: str
+
+
+class AdminCreateUserRequest(BaseModel):
+    email: str = Field(..., min_length=3, max_length=255)
+    full_name: str = Field(..., min_length=2, max_length=255)
+    password: str = Field(..., min_length=6, max_length=128)
+    role: str = Field(default="instructor")
+
+
+class PlacementSubmitRequest(BaseModel):
+    background: str
+    learning_goal: str
+    answers: list[int]
+    auto_enroll: bool = False
 
 
 # ---------- Courses & Lessons ----------
