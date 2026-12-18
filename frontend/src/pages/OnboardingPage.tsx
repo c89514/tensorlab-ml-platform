@@ -1,17 +1,20 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, BookOpen, CheckCircle2, Compass } from 'lucide-react';
-import { apiFetch, DOMAIN_LABELS } from '../api';
+import { ArrowRight, BookOpen, CheckCircle2, Compass, RotateCcw } from 'lucide-react';
+import { apiFetch } from '../api';
 import { useAuth } from '../AuthContext';
 import { User } from '../types';
 
 interface AssessmentPayload {
+  assessment_mode?: string;
   background_options: { id: string; label: string }[];
   goal_options: { id: string; label: string }[];
   questions: {
     id: string;
     domain: string;
+    topic_label: string;
     question: string;
+    helper_text: string;
     options: string[];
   }[];
   last_result: {
@@ -39,17 +42,27 @@ interface RecommendedCourse {
 
 interface SubmitResult {
   score_pct: number;
-  correct_count: number;
-  total_count: number;
+  readiness_score: number;
+  max_score: number;
   determined_level: string;
   level_label: string;
   summary: string;
   details: {
     id: string;
+    topic_label: string;
     selected_index: number;
-    correct_index: number;
-    is_correct: boolean;
-    explanation: string;
+    selected_label: string;
+    status: 'ready' | 'need_prework';
+    advice: string;
+    action_url: string;
+  }[];
+  prework_tips: {
+    id: string;
+    topic_label: string;
+    rating: number;
+    status: string;
+    recommendation: string;
+    action_url: string;
   }[];
   recommended_courses: RecommendedCourse[];
   user: User;
@@ -85,7 +98,7 @@ export function OnboardingPage() {
     return (
       <div className="max-w-xl mx-auto px-4 py-16 text-center space-y-3">
         <p className="text-[15px] text-slate-600">
-          Vui lòng đăng nhập hoặc đăng ký tài khoản để thực hiện bài đánh giá trình độ đầu vào.
+          Vui lòng đăng nhập hoặc đăng ký tài khoản để thực hiện khảo sát trình độ đầu vào.
         </p>
         <Link to="/auth" className="inline-block px-4 py-2 rounded-lg bg-[#1D4ED8] text-white text-[14px] font-semibold">
           Đăng nhập / Đăng ký
@@ -97,7 +110,7 @@ export function OnboardingPage() {
   if (!assessment) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-12 text-[14px] text-slate-500">
-        Đang tải bài đánh giá trình độ đầu vào...
+        Đang tải biểu mẫu khảo sát trình độ đầu vào...
       </div>
     );
   }
@@ -108,7 +121,7 @@ export function OnboardingPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (answeredCount < totalQuestions) {
-      setError('Vui lòng trả lời đầy đủ tất cả 6 câu hỏi đánh giá trước khi gửi.');
+      setError('Vui lòng chọn mức độ phù hợp cho tất cả 6 mục khảo sát trước khi gửi.');
       return;
     }
     setError('');
@@ -127,7 +140,7 @@ export function OnboardingPage() {
       setResult(res);
       await refreshUser();
     } catch (ex) {
-      setError(ex instanceof Error ? ex.message : 'Không thể nộp bài đánh giá.');
+      setError(ex instanceof Error ? ex.message : 'Không thể gửi biểu mẫu khảo sát.');
     } finally {
       setSubmitting(false);
     }
@@ -152,10 +165,10 @@ export function OnboardingPage() {
       <div className="pb-5 border-b border-slate-200">
         <h1 className="text-[24px] sm:text-[28px] font-bold tracking-[-0.02em] text-slate-950 flex items-center gap-2">
           <Compass className="w-6 h-6 text-[#1D4ED8]" />
-          Đánh giá trình độ đầu vào &amp; Gợi ý lộ trình khóa học
+          Khảo sát trình độ đầu vào &amp; Gợi ý lộ trình học
         </h1>
-        <p className="text-[14px] text-slate-600 mt-1">
-          Hoàn thành khảo sát ngắn và 6 câu hỏi chẩn đoán để hệ thống xác định trình độ và đề xuất các khóa học phù hợp nhất cho bạn.
+        <p className="text-[14px] text-slate-600 mt-1 leading-relaxed">
+          Không phải bài kiểm tra đúng/sai. Chọn mức độ mô tả đúng nền tảng hiện tại của bạn (theo khung điều kiện tiên quyết của Google ML Crash Course) để hệ thống gợi ý khóa học và bài tập chuẩn bị phù hợp.
         </p>
       </div>
 
@@ -171,7 +184,7 @@ export function OnboardingPage() {
           <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-5">
             <div>
               <h2 className="text-[16px] font-bold text-slate-950 mb-2.5">
-                1. Kinh nghiệm nền tảng hiện tại của bạn
+                1. Khóa học phù hợp với bạn ở mức nào?
               </h2>
               <div className="space-y-2">
                 {assessment.background_options.map((opt) => (
@@ -198,7 +211,7 @@ export function OnboardingPage() {
 
             <div className="pt-2 border-t border-slate-200">
               <h2 className="text-[16px] font-bold text-slate-950 mb-2.5">
-                2. Mục tiêu học tập ưu tiên
+                2. Mục tiêu học tập ưu tiên của bạn
               </h2>
               <div className="space-y-2">
                 {assessment.goal_options.map((opt) => (
@@ -224,27 +237,28 @@ export function OnboardingPage() {
             </div>
           </div>
 
-          {/* Step 2: 6 Diagnostic Questions */}
+          {/* Step 2: 6 General Readiness Questions */}
           <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-5">
-            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
               <h2 className="text-[16px] font-bold text-slate-950">
-                3. Câu hỏi chẩn đoán kiến thức nền ({answeredCount}/{totalQuestions})
+                3. Tự đánh giá kiến thức &amp; kỹ năng nền ({answeredCount}/{totalQuestions})
               </h2>
-              <span className="text-[13px] text-slate-500 tabular-nums">
-                Mỗi câu đánh giá một mảng kỹ năng cốt lõi
+              <span className="text-[13px] text-slate-500">
+                Chọn phương án mô tả đúng nhất với bạn
               </span>
             </div>
 
             <div className="divide-y divide-slate-200">
               {assessment.questions.map((q, qIdx) => (
                 <div key={q.id} className="py-5 first:pt-0 space-y-2.5">
-                  <div className="text-[12px] font-medium text-[#1D4ED8]">
-                    {DOMAIN_LABELS[q.domain] || q.domain}
+                  <div className="inline-block text-[12px] font-semibold px-2.5 py-0.5 rounded bg-blue-50 text-[#1D4ED8] border border-blue-200">
+                    {q.topic_label}
                   </div>
                   <div className="font-semibold text-[15px] text-slate-950">
-                    Câu {qIdx + 1}: {q.question}
+                    Mục {qIdx + 1}: {q.question}
                   </div>
-                  <div className="space-y-2">
+                  <p className="text-[13px] text-slate-500">{q.helper_text}</p>
+                  <div className="grid sm:grid-cols-2 gap-2 pt-1">
                     {q.options.map((opt, oIdx) => {
                       const selected = answers[qIdx] === oIdx;
                       return (
@@ -252,7 +266,7 @@ export function OnboardingPage() {
                           key={oIdx}
                           type="button"
                           onClick={() => setAnswers((prev) => ({ ...prev, [qIdx]: oIdx }))}
-                          className={`w-full text-left px-4 py-2.5 rounded-lg border text-[14px] transition-colors ease-lab ${
+                          className={`w-full text-left px-4 py-2.5 rounded-lg border text-[13px] transition-colors ease-lab ${
                             selected
                               ? 'bg-blue-50 border-[#1D4ED8] text-[#1D4ED8] font-medium'
                               : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300'
@@ -283,7 +297,7 @@ export function OnboardingPage() {
                 disabled={submitting}
                 className="px-6 py-3 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white font-semibold text-[14px] transition-colors ease-lab disabled:opacity-50"
               >
-                {submitting ? 'Đang phân tích trình độ...' : 'Hoàn tất đánh giá & Nhận lộ trình khóa học'}
+                {submitting ? 'Đang xây dựng lộ trình...' : 'Hoàn tất khảo sát & Nhận lộ trình khóa học'}
               </button>
             </div>
           </div>
@@ -295,19 +309,28 @@ export function OnboardingPage() {
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <div className="text-[13px] font-semibold text-[#1D4ED8]">
-                  Kết quả xếp loại trình độ
+                  Lộ trình đề xuất theo nền tảng của bạn
                 </div>
-                <h2 className="text-[22px] font-bold text-slate-950 mt-0.5">
-                  Trình độ: {result.level_label} ({result.correct_count}/{result.total_count} câu đúng · {result.score_pct}%)
+                <h2 className="text-[22px] font-bold text-slate-950 mt-0.5 tabular-nums">
+                  Trình độ: {result.level_label} · Mức độ sẵn sàng: {result.score_pct}%
                 </h2>
               </div>
-              <button
-                type="button"
-                onClick={() => navigate('/dashboard')}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white font-semibold text-[14px] transition-colors ease-lab"
-              >
-                Đi tới Dashboard tiến độ <ArrowRight className="w-4 h-4" />
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setResult(null)}
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 font-semibold text-[13px] transition-colors ease-lab"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" /> Khảo sát lại
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate('/dashboard')}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white font-semibold text-[14px] transition-colors ease-lab"
+                >
+                  Đi tới Dashboard tiến độ <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
             </div>
             <p className="text-[14px] text-slate-600">{result.summary}</p>
           </div>
@@ -354,25 +377,44 @@ export function OnboardingPage() {
             </div>
           </div>
 
-          {/* Question Explanations */}
+          {/* Prework Readiness Checklist */}
           <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-3">
-            <h2 className="text-[16px] font-bold text-slate-950">Giải thích chi tiết từng câu hỏi</h2>
+            <h2 className="text-[16px] font-bold text-slate-950">
+              Gợi ý chuẩn bị kiến thức trước khi học (Prework Checklist)
+            </h2>
             <div className="divide-y divide-slate-200">
-              {assessment.questions.map((q, idx) => {
-                const det = result.details.find((d) => d.id === q.id);
+              {result.details.map((det) => {
+                const isReady = det.status === 'ready';
                 return (
-                  <div key={q.id} className="py-3.5 first:pt-0 last:pb-0 text-[13px] space-y-1">
-                    <div className="font-semibold text-slate-950 flex items-center gap-2">
-                      <CheckCircle2
-                        className={`w-4 h-4 shrink-0 ${
-                          det?.is_correct ? 'text-emerald-600' : 'text-rose-600'
-                        }`}
-                      />
-                      Câu {idx + 1}: {q.question}
+                  <div key={det.id} className="py-3.5 first:pt-0 last:pb-0 flex flex-wrap items-center justify-between gap-3 text-[13px]">
+                    <div className="space-y-1">
+                      <div className="font-semibold text-slate-950 flex items-center gap-2">
+                        <CheckCircle2
+                          className={`w-4 h-4 shrink-0 ${
+                            isReady ? 'text-emerald-600' : 'text-[#1D4ED8]'
+                          }`}
+                        />
+                        <span>{det.topic_label}</span>
+                        <span
+                          className={`text-[11px] font-semibold px-2 py-0.5 rounded border ${
+                            isReady
+                              ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                              : 'bg-amber-50 text-amber-800 border-amber-200'
+                          }`}
+                        >
+                          {isReady ? 'Sẵn sàng' : 'Nên ôn trước'}
+                        </span>
+                      </div>
+                      <div className="text-slate-500 pl-6">
+                        Lựa chọn của bạn: {det.selected_label} · {det.advice}
+                      </div>
                     </div>
-                    <div className="text-slate-600 pl-6">
-                      Đáp án đúng: <strong className="text-slate-900">{q.options[det?.correct_index ?? 0]}</strong> — {det?.explanation}
-                    </div>
+                    <Link
+                      to={det.action_url}
+                      className="text-[12px] font-semibold text-[#1D4ED8] hover:underline shrink-0"
+                    >
+                      Mở tài liệu
+                    </Link>
                   </div>
                 );
               })}

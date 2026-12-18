@@ -123,36 +123,53 @@ def test_onboarding_placement_assessment_and_course_recommendations(client: Test
     assert reg.json()["user"]["onboarding_completed"] is False
     h = {"Authorization": f"Bearer {reg.json()['access_token']}"}
 
-    # Fetch questions without leaking correct_index
+    # Fetch general prerequisite self-assessment questions without quiz correct_index
     get_res = client.get("/api/onboarding/assessment", headers=h)
     assert get_res.status_code == 200
+    assert get_res.json()["assessment_mode"] == "self_assessment"
     qs = get_res.json()["questions"]
     assert len(qs) == 6
     assert all("correct_index" not in q for q in qs)
+    assert all("topic_label" in q and "helper_text" in q for q in qs)
 
-    # Submit beginner answers (all wrong)
+    # Submit beginner self-assessment (low prior familiarity -> prework tips)
     beg_res = client.post(
         "/api/onboarding/assessment",
         json={
             "background": "none",
             "learning_goal": "foundations",
-            "answers": [0, 1, 0, 0, 0, 0],
+            "answers": [0, 0, 1, 1, 0, 0],
             "auto_enroll": False,
         },
         headers=h,
     )
     assert beg_res.status_code == 200
     assert beg_res.json()["determined_level"] == "beginner"
+    assert len(beg_res.json()["prework_tips"]) >= 4
     assert len(beg_res.json()["recommended_courses"]) >= 2
     assert beg_res.json()["user"]["onboarding_completed"] is True
 
-    # Submit all-correct answers with ml_experience -> advanced + auto_enroll
+    # Submit intermediate self-assessment
+    mid_res = client.post(
+        "/api/onboarding/assessment",
+        json={
+            "background": "python_basic",
+            "learning_goal": "data_science_mlops",
+            "answers": [2, 2, 1, 2, 1, 1],
+            "auto_enroll": False,
+        },
+        headers=h,
+    )
+    assert mid_res.status_code == 200
+    assert mid_res.json()["determined_level"] == "intermediate"
+
+    # Submit experienced self-assessment -> advanced + auto_enroll
     adv_res = client.post(
         "/api/onboarding/assessment",
         json={
             "background": "ml_experience",
             "learning_goal": "deep_learning_papers",
-            "answers": [1, 0, 1, 1, 1, 1],
+            "answers": [3, 3, 3, 3, 3, 3],
             "auto_enroll": True,
         },
         headers=h,

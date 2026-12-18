@@ -12,92 +12,130 @@ from ..schemas import PlacementSubmitRequest, UserOut
 router = APIRouter(prefix="/api/onboarding", tags=["Onboarding"])
 
 BACKGROUND_OPTIONS = [
-    {"id": "none", "label": "Mới bắt đầu (Chưa có nền tảng Python hoặc ML)"},
-    {"id": "python_basic", "label": "Biết Python & Toán cơ bản (Chưa làm nhiều mô hình ML)"},
-    {"id": "ml_experience", "label": "Đã từng huấn luyện mô hình ML (Muốn học sâu bản chất & Deep Learning)"},
+    {
+        "id": "none",
+        "label": "Tôi có ít hoặc chưa có kiến thức về Học máy (nên học tuần tự từ Khóa 1)",
+    },
+    {
+        "id": "python_basic",
+        "label": "Tôi có một số kiến thức cơ bản về Python/ML và muốn hệ thống lại đầy đủ hơn",
+    },
+    {
+        "id": "ml_experience",
+        "label": "Tôi đã có kinh nghiệm thực tế xử lý dữ liệu & xây dựng mô hình, muốn học nâng cao",
+    },
 ]
 
 GOAL_OPTIONS = [
-    {"id": "foundations", "label": "Xây nền tảng vững từ Toán, NumPy đến Học máy cổ điển"},
-    {"id": "data_science_mlops", "label": "Thực chiến Khoa học Dữ liệu, Chuỗi thời gian & MLOps"},
-    {"id": "deep_learning_papers", "label": "Chinh phục Deep Learning, NLP/CV & Kiến trúc Bài báo (Transformer, DDPM, ViT)"},
+    {
+        "id": "foundations",
+        "label": "Học bài bản từ nền tảng (Toán, NumPy, Hồi quy, Phân loại, Phân cụm)",
+    },
+    {
+        "id": "data_science_mlops",
+        "label": "Tập trung thực chiến Khoa học Dữ liệu, Chuỗi thời gian & MLOps",
+    },
+    {
+        "id": "deep_learning_papers",
+        "label": "Khám phá chuyên sâu Deep Learning, Thị giác Máy tính (CV) & NLP",
+    },
 ]
 
+# General prerequisite & readiness self-assessment modeled on Google ML Crash Course
 PLACEMENT_QUESTIONS: list[dict[str, Any]] = [
     {
         "id": "p1",
-        "domain": "linear_algebra",
-        "question": "Cho ma trận X có shape (120, 8) và vector trọng số w có shape (8,). Kết quả phép nhân X @ w có shape là gì?",
-        "options": ["(8, 120)", "(120,)", "(120, 8)", "(8,)"],
-        "correct_index": 1,
-        "explanation": "Nhân ma trận (120, 8) với vector (8,) cho ra vector 1 chiều có 120 phần tử.",
+        "domain": "preprocessing",
+        "topic_label": "Lập trình Python cơ bản",
+        "question": "Mức độ thành thạo lập trình Python cơ bản của bạn hiện tại?",
+        "helper_text": "Biến, hàm, vòng lặp for, câu điều kiện if/else, list, dict và định dạng chuỗi.",
+        "options": [
+            "Chưa từng lập trình Python hoặc mới bắt đầu",
+            "Đã biết cú pháp cơ bản nhưng ít viết code",
+            "Khá quen thuộc, tự viết được hàm và xử lý dữ liệu cơ bản",
+            "Thành thạo Python (bao gồm list comprehension, cấu trúc dữ liệu)",
+        ],
+        "prework_title": "Thực hành làm quen cú pháp Python ngay trên Playground",
+        "prework_url": "/playground",
     },
     {
         "id": "p2",
-        "domain": "preprocessing",
-        "question": "Hành động nào gây ra lỗi rò rỉ dữ liệu (Data Leakage) trong quy trình chuẩn bị dữ liệu?",
+        "domain": "linear_algebra",
+        "topic_label": "Thư viện NumPy & Pandas",
+        "question": "Bạn đã quen làm việc với mảng NumPy và bảng dữ liệu Pandas (CSV) chưa?",
+        "helper_text": "Tạo mảng đa chiều, thao tác cột/hàng, đọc và xem thống kê bảng dữ liệu.",
         "options": [
-            "Gọi StandardScaler().fit_transform(X) trên toàn bộ dữ liệu trước khi chia train/test",
-            "Đặt StandardScaler() vào bên trong sklearn.pipeline.Pipeline",
-            "Dùng random_state cố định khi chia tập train/test",
-            "Tính giá trị trung bình chỉ trên tập train rồi áp dụng transform lên tập test",
+            "Chưa dùng NumPy hay Pandas bao giờ",
+            "Biết khái niệm sơ bộ, cần xem hướng dẫn khi viết",
+            "Biết đọc CSV bằng Pandas và tính toán cơ bản với NumPy",
+            "Sử dụng thành thạo NumPy vector hóa và xử lý bảng Pandas",
         ],
-        "correct_index": 0,
-        "explanation": "Fit scaler trên toàn bộ tập dữ liệu làm thông tin mean/std của tập test rò rỉ vào quá trình huấn luyện.",
+        "prework_title": "Ôn nhanh Bài 1.2: Vector, Ma trận & Broadcasting trong NumPy",
+        "prework_url": "/courses/math-and-optimization-ml?lesson=vector-matrix-broadcasting",
     },
     {
         "id": "p3",
-        "domain": "optimization",
-        "question": "Vì sao cần trừ đi max(z) trước khi tính exp(z) trong hàm Softmax?",
+        "domain": "linear_algebra",
+        "topic_label": "Đại số & Đại số tuyến tính",
+        "question": "Bạn cảm thấy thế nào với Đại số cơ bản (phương trình đường thẳng, logarit) và Ma trận/Vector?",
+        "helper_text": "Phương trình tuyến tính y = wx + b, hàm log/sigmoid, cộng và nhân ma trận.",
         "options": [
-            "Để giảm số chiều của vector đầu ra",
-            "Để tránh tràn số dấu phẩy động (overflow -> NaN) mà giữ nguyên phân phối xác suất",
-            "Để ép mọi xác suất đầu ra bằng 0.5",
-            "Để loại bỏ nhu cầu tính tổng ở mẫu số",
+            "Lâu rồi không dùng hoặc thấy khá khó tiếp cận",
+            "Nhớ đại số phổ thông nhưng chưa rõ về vector/ma trận",
+            "Hiểu phương trình tuyến tính và phép nhân ma trận cơ bản",
+            "Tự tin với Đại số tuyến tính, tensor và biểu diễn ma trận",
         ],
-        "correct_index": 1,
-        "explanation": "Trừ max(z) giúp số mũ lớn nhất bằng 0 (e^0 = 1), đảm bảo không tràn số float64.",
+        "prework_title": "Bắt đầu từ Bài 1.1 & Bài 1.2 (có video trực quan)",
+        "prework_url": "/courses/math-and-optimization-ml?lesson=ml-zero-to-hero-roadmap",
     },
     {
         "id": "p4",
-        "domain": "supervised_ml",
-        "question": "Trong dữ liệu mất cân bằng lớp nghiêm trọng (ví dụ 98% lớp 0, 2% lớp 1), chỉ số nào phản ánh đúng chất lượng mô hình hơn Accuracy?",
+        "domain": "evaluation",
+        "topic_label": "Thống kê & Đọc biểu đồ",
+        "question": "Bạn có tự tin với Thống kê cơ bản và khả năng đọc biểu đồ dữ liệu không?",
+        "helper_text": "Giá trị trung bình (mean), trung vị (median), độ lệch chuẩn, ngoại lai và biểu đồ phân phối.",
         "options": [
-            "Mean Squared Error (MSE)",
-            "F1-Score hoặc ROC-AUC",
-            "Tổng số epoch huấn luyện",
-            "Hệ số R-squared",
+            "Chưa nắm rõ các chỉ số thống kê và cách đọc biểu đồ",
+            "Biết trung bình/trung vị nhưng ít phân tích phân phối dữ liệu",
+            "Hiểu độ lệch chuẩn, ngoại lai và đọc tốt biểu đồ thống kê",
+            "Thành thạo phân tích thống kê và trực quan hóa dữ liệu",
         ],
-        "correct_index": 1,
-        "explanation": "Accuracy dễ gây hiểu nhầm khi dữ liệu lệch; F1-Score và ROC-AUC phản ánh khả năng phát hiện đúng lớp thiểu số.",
+        "prework_title": "Khám phá trực quan 5 bộ dữ liệu mẫu tại Kho Dữ liệu",
+        "prework_url": "/datasets",
     },
     {
         "id": "p5",
-        "domain": "evaluation",
-        "question": "Chỉ số PSI (Population Stability Index) >= 0.25 trong giám sát mô hình Production báo hiệu điều gì?",
+        "domain": "optimization",
+        "topic_label": "Giải tích & Tư duy tối ưu (Không bắt buộc)",
+        "question": "Mức độ quen thuộc của bạn với khái niệm Đạo hàm và độ dốc (Gradient)?",
+        "helper_text": "Không cần tự giải tích phức tạp, chỉ cần hiểu trực giác độ dốc và chiều tối ưu hóa.",
         "options": [
-            "Phân phối dữ liệu ổn định hoàn toàn",
-            "Có sự dịch chuyển phân phối dữ liệu đầu vào (Data Drift) đáng kể, cần kiểm tra hoặc tái huấn luyện",
-            "Mô hình đã đạt 100% độ chính xác",
-            "Tốc độ suy luận (latency) quá nhanh",
+            "Chưa rõ hoặc đã quên kiến thức về đạo hàm",
+            "Nhớ khái niệm đạo hàm là độ dốc nhưng chưa biết ứng dụng vào ML",
+            "Hiểu đạo hàm riêng và ý tưởng đi xuống dốc Gradient Descent",
+            "Hiểu rõ đạo hàm riêng, quy tắc chuỗi (Chain Rule) và tối ưu hóa",
         ],
-        "correct_index": 1,
-        "explanation": "PSI >= 0.25 là ngưỡng cảnh báo Data Drift nghiêm trọng giữa dữ liệu thực tế và dữ liệu huấn luyện.",
+        "prework_title": "Xem Video gốc TensorLab ở Bài 1.3: Đạo hàm & Gradient Descent",
+        "prework_url": "/courses/math-and-optimization-ml?lesson=gradient-descent-intuition",
     },
     {
         "id": "p6",
-        "domain": "deep_learning",
-        "question": "Trong cơ chế Scaled Dot-Product Attention, vì sao tích vô hướng QK^T được chia cho sqrt(d_k)?",
+        "domain": "supervised_ml",
+        "topic_label": "Kinh nghiệm mô hình Học máy & Deep Learning",
+        "question": "Bạn đã từng thử huấn luyện mô hình Học máy hoặc Mạng Nơ-ron trước đây chưa?",
+        "helper_text": "Hồi quy tuyến tính, phân loại, chia tập Train/Test, đánh giá mô hình hoặc mạng nơ-ron.",
         "options": [
-            "Để giảm số lượng tham số mô hình đi một nửa",
-            "Để giữ phương sai của attention scores ổn định, tránh đẩy Softmax vào vùng bão hòa gradient",
-            "Để chuyển vector thành ma trận đường chéo",
-            "Để bỏ qua hoàn toàn các token đứng trước",
+            "Chưa từng làm mô hình Học máy nào",
+            "Đã xem qua lý thuyết hoặc chạy thử vài ví dụ nhỏ",
+            "Đã tự huấn luyện được mô hình cơ bản với Scikit-learn",
+            "Đã có kinh nghiệm thực chiến cả ML cổ điển lẫn Deep Learning",
         ],
-        "correct_index": 1,
-        "explanation": "Khi d_k lớn, tích vô hướng có phương sai lớn khiến Softmax bão hòa và gradient gần bằng 0.",
+        "prework_title": "Đi tuần tự từ Khóa 1 -> Khóa 2 để xây nền tảng chắc chắn",
+        "prework_url": "/courses/math-and-optimization-ml",
     },
 ]
+
+RATING_BASELINES = {0: 8.0, 1: 20.0, 2: 38.0, 3: 55.0}
 
 LEVEL_LABELS = {
     "beginner": "Cơ bản",
@@ -123,6 +161,7 @@ def _select_recommended_courses(
         "deep_learning_papers": {"deep_learning", "nlp_cv", "optimization"},
     }.get(learning_goal, set())
 
+    weak_set = set(weak_domains)
     scored_courses = []
     for c in courses:
         score = 0.0
@@ -135,9 +174,9 @@ def _select_recommended_courses(
         elif determined_level == "advanced" and c.level == "intermediate":
             score += 20.0
 
-        if c.skill_domain in weak_domains:
+        if c.skill_domain in weak_set:
             score += 35.0
-            reasons.append("củng cố mảng kiến thức bạn trả lời chưa chắc ở bài đánh giá đầu vào")
+            reasons.append("giúp bổ sung kiến thức nền bạn muốn củng cố thêm")
 
         if c.skill_domain in goal_domains:
             score += 25.0
@@ -177,7 +216,9 @@ def get_placement_assessment(
         {
             "id": q["id"],
             "domain": q["domain"],
+            "topic_label": q["topic_label"],
             "question": q["question"],
+            "helper_text": q["helper_text"],
             "options": q["options"],
         }
         for q in PLACEMENT_QUESTIONS
@@ -213,7 +254,7 @@ def get_placement_assessment(
                         "total_lessons": len(c.lessons),
                         "total_problems": len(c.problems),
                         "enrolled": c.id in enrolled_ids,
-                        "reason": f"Đề xuất từ bài đánh giá đầu vào (trình độ {LEVEL_LABELS.get(latest.determined_level, latest.determined_level)}).",
+                        "reason": f"Đề xuất từ khảo sát đầu vào (trình độ {LEVEL_LABELS.get(latest.determined_level, latest.determined_level)}).",
                     }
                 )
         last_result = {
@@ -226,6 +267,7 @@ def get_placement_assessment(
         }
 
     return {
+        "assessment_mode": "self_assessment",
         "background_options": BACKGROUND_OPTIONS,
         "goal_options": GOAL_OPTIONS,
         "questions": safe_questions,
@@ -240,41 +282,71 @@ def submit_placement_assessment(
     current_user: User = Depends(get_current_user),
 ):
     if len(payload.answers) != len(PLACEMENT_QUESTIONS):
-        raise HTTPException(status_code=400, detail="Vui lòng trả lời đầy đủ tất cả 6 câu hỏi đánh giá.")
+        raise HTTPException(status_code=400, detail="Vui lòng chọn đầy đủ tất cả 6 mục khảo sát.")
+    for ans in payload.answers:
+        if not isinstance(ans, int) or ans < 0 or ans > 3:
+            raise HTTPException(status_code=400, detail="Giá trị mức độ tự đánh giá phải nằm trong khoảng 0 đến 3.")
 
-    correct_count = 0
-    details = []
-    domain_scores: dict[str, float] = {}
-    weak_domains: list[str] = []
+    readiness_score = sum(payload.answers)
+    max_score = len(PLACEMENT_QUESTIONS) * 3
+    score_pct = round((readiness_score / max_score) * 100.0, 1)
 
-    for idx, q in enumerate(PLACEMENT_QUESTIONS):
-        selected = payload.answers[idx]
-        is_correct = selected == q["correct_index"]
-        if is_correct:
-            correct_count += 1
-            domain_scores[q["domain"]] = 45.0
-        else:
-            domain_scores[q["domain"]] = 10.0
-            weak_domains.append(q["domain"])
-        details.append(
-            {
-                "id": q["id"],
-                "selected_index": selected,
-                "correct_index": q["correct_index"],
-                "is_correct": is_correct,
-                "explanation": q["explanation"],
-            }
-        )
-
-    total = len(PLACEMENT_QUESTIONS)
-    score_pct = round((correct_count / total) * 100.0, 1)
-
-    if score_pct >= 80.0 and payload.background != "none":
+    if score_pct >= 75.0 and payload.background != "none":
         determined_level = "advanced"
-    elif score_pct >= 45.0 or (payload.background == "ml_experience" and score_pct >= 30.0):
+    elif score_pct >= 40.0 or (payload.background == "ml_experience" and score_pct >= 25.0):
         determined_level = "intermediate"
     else:
         determined_level = "beginner"
+
+    domain_buckets: dict[str, list[float]] = {}
+    weak_domains: list[str] = []
+    details: list[dict[str, Any]] = []
+    prework_tips: list[dict[str, Any]] = []
+
+    for idx, q in enumerate(PLACEMENT_QUESTIONS):
+        rating = payload.answers[idx]
+        baseline = RATING_BASELINES[rating]
+        domain_buckets.setdefault(q["domain"], []).append(baseline)
+        is_ready = rating >= 2
+        if not is_ready and q["domain"] not in weak_domains:
+            weak_domains.append(q["domain"])
+
+        advice = (
+            "Bạn đã đủ nền tảng cho chủ đề này, có thể vào thẳng bài học và bài tập."
+            if is_ready
+            else q["prework_title"]
+        )
+        details.append(
+            {
+                "id": q["id"],
+                "topic_label": q["topic_label"],
+                "selected_index": rating,
+                "selected_label": q["options"][rating],
+                "status": "ready" if is_ready else "need_prework",
+                "advice": advice,
+                "action_url": q["prework_url"],
+            }
+        )
+        if not is_ready:
+            prework_tips.append(
+                {
+                    "id": q["id"],
+                    "topic_label": q["topic_label"],
+                    "rating": rating,
+                    "status": "need_prework",
+                    "recommendation": q["prework_title"],
+                    "action_url": q["prework_url"],
+                }
+            )
+
+    domain_scores: dict[str, float] = {
+        dom: round(sum(vals) / len(vals), 1) for dom, vals in domain_buckets.items()
+    }
+    if "supervised_ml" in domain_scores:
+        sup_val = domain_scores["supervised_ml"]
+        domain_scores.setdefault("unsupervised_ml", round(sup_val * 0.85, 1))
+        domain_scores.setdefault("deep_learning", round(sup_val * 0.75, 1))
+        domain_scores.setdefault("nlp_cv", round(sup_val * 0.75, 1))
 
     enrolled_ids = {
         e.course_id
@@ -310,19 +382,31 @@ def submit_placement_assessment(
     db.refresh(current_user)
 
     level_label = LEVEL_LABELS.get(determined_level, determined_level)
-    summary = (
-        f"Bạn trả lời đúng {correct_count}/{total} câu ({score_pct}%). "
-        f"Hệ thống xếp loại trình độ đầu vào của bạn ở mức {level_label} và đề xuất {len(recommended_courses)} khóa học trọng tâm."
-    )
+    if determined_level == "beginner":
+        summary = (
+            f"Mức độ sẵn sàng đầu vào của bạn là {score_pct}% (Cơ bản). "
+            "Bạn nên đi tuần tự từ Khóa 1 và kết hợp xem các video minh họa để xây nền vững chắc."
+        )
+    elif determined_level == "intermediate":
+        summary = (
+            f"Mức độ sẵn sàng đầu vào của bạn là {score_pct}% (Trung cấp). "
+            "Bạn đã có nền tảng khá tốt, có thể ôn nhanh các mục còn yếu rồi chọn học thẳng các khóa trọng tâm bên dưới."
+        )
+    else:
+        summary = (
+            f"Mức độ sẵn sàng đầu vào của bạn là {score_pct}% (Nâng cao). "
+            "Bạn đã sẵn sàng khám phá ngay các khóa học chuyên sâu về Deep Learning, CV/NLP và MLOps."
+        )
 
     return {
         "score_pct": score_pct,
-        "correct_count": correct_count,
-        "total_count": total,
+        "readiness_score": readiness_score,
+        "max_score": max_score,
         "determined_level": determined_level,
         "level_label": level_label,
         "summary": summary,
         "details": details,
+        "prework_tips": prework_tips,
         "recommended_courses": recommended_courses,
         "user": UserOut.model_validate(current_user),
     }

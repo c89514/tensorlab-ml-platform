@@ -138,11 +138,11 @@ export function DashboardPage() {
                 Khóa học cần thiết từ đánh giá trình độ đầu vào ({LEVEL_LABELS[data.placement_assessment.determined_level] || data.placement_assessment.determined_level})
               </h2>
               <p className="text-[13px] text-slate-500">
-                Kết quả chẩn đoán đầu vào: {data.placement_assessment.score_pct}%
+                Mức độ sẵn sàng đầu vào: {data.placement_assessment.score_pct}%
               </p>
             </div>
             <Link to="/onboarding" className="text-[13px] font-semibold text-[#1D4ED8] hover:underline">
-              Làm lại bài đánh giá
+              Cập nhật khảo sát đầu vào
             </Link>
           </div>
           <div className="grid sm:grid-cols-3 gap-3">
