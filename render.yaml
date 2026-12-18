@@ -11,3 +11,5 @@ services:
         generateValue: true
       - key: TENSORLAB_STATIC_DIR
         value: /app/static
+      - key: TENSORLAB_SANDBOX_TIMEOUT
+        value: "35"

@@ -123,11 +123,20 @@ import time
 import traceback
 from pathlib import Path
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
-import pandas as pd
+
+NEEDS_MPL = __NEEDS_MPL_JSON__
+NEEDS_PD = __NEEDS_PD_JSON__
+
+plt = None
+if NEEDS_MPL:
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+pd = None
+if NEEDS_PD:
+    import pandas as pd
 
 DATASETS_DIR = Path(__DATASETS_DIR_JSON__)
 DEFAULT_DATASET_SLUG = __DEFAULT_DATASET_JSON__
@@ -159,8 +168,10 @@ if HAS_TESTS and Path("test_cases.json").exists():
 _allowed_read_roots = [
     str(Path(sys.prefix).resolve()).lower(),
     str(Path(sys.base_prefix).resolve()).lower(),
-    str(Path(matplotlib.get_cachedir()).resolve()).lower(),
 ]
+if NEEDS_MPL:
+    import matplotlib
+    _allowed_read_roots.append(str(Path(matplotlib.get_cachedir()).resolve()).lower())
 _win_dir = os.environ.get("WINDIR") or os.environ.get("SystemRoot")
 if _win_dir:
     _allowed_read_roots.append(str((Path(_win_dir) / "Fonts").resolve()).lower())
@@ -240,6 +251,12 @@ def _audit_hook(event, args):
         for root in _allowed_read_roots:
             if resolved.startswith(root):
                 return
+        if sys.platform != "win32" and (
+            resolved in ("/proc/self/maps", "/proc/cpuinfo")
+            or resolved.startswith("/sys/devices/system/cpu")
+            or resolved.startswith("/sys/fs/cgroup")
+        ):
+            return
         raise PermissionError(f"Bảo mật Sandbox: Không được phép đọc tệp '{path}'.")
 
 
@@ -271,8 +288,8 @@ def log_metrics(data: dict):
             _metrics[str(k)] = _json_safe(v)
 
 
-def load_dataset(name: str = None) -> pd.DataFrame:
-    global _in_load_dataset
+def load_dataset(name: str = None):
+    global _in_load_dataset, pd
     target = name or DEFAULT_DATASET_SLUG
     if not target:
         raise ValueError("Không có tên dataset được chỉ định.")
@@ -293,12 +310,17 @@ def load_dataset(name: str = None) -> pd.DataFrame:
         raise FileNotFoundError(f"Không tìm thấy tệp dữ liệu '{filename}'.")
     _in_load_dataset = True
     try:
+        if pd is None:
+            import pandas as _pd
+            pd = _pd
         return pd.read_csv(csv_path)
     finally:
         _in_load_dataset = False
 
 
 def _capture_open_figures():
+    if plt is None:
+        return
     for fig_num in list(plt.get_fignums()):
         if len(_plots) >= MAX_PLOTS:
             plt.close(fig_num)
@@ -315,7 +337,8 @@ def _patched_show(*args, **kwargs):
     _capture_open_figures()
 
 
-plt.show = _patched_show
+if plt is not None:
+    plt.show = _patched_show
 
 
 def _friendly_hint(exc: Exception) -> str:
@@ -345,11 +368,13 @@ def main():
     ns = {
         "__name__": "__main__",
         "np": np,
-        "pd": pd,
-        "plt": plt,
         "load_dataset": load_dataset,
         "log_metrics": log_metrics,
     }
+    if pd is not None:
+        ns["pd"] = pd
+    if plt is not None:
+        ns["plt"] = plt
 
     user_error = False
     with contextlib.redirect_stdout(stdout_buf), contextlib.redirect_stderr(stderr_buf):
@@ -545,6 +570,14 @@ def execute_python_code(
 
     resolved_map = _build_dataset_map(dataset_map)
     has_tests = bool(test_cases)
+    combined_src = code + "\n" + "\n".join(t.get("code", "") for t in (test_cases or []))
+    needs_mpl = ("plt" in combined_src) or ("matplotlib" in combined_src)
+    needs_pd = (
+        ("pd" in combined_src)
+        or ("pandas" in combined_src)
+        or ("load_dataset" in combined_src)
+        or bool(dataset_slug)
+    )
 
     runner_src = (
         RUNNER_TEMPLATE.replace("__DATASETS_DIR_JSON__", repr(str(DATASETS_DIR.resolve())))
@@ -552,6 +585,8 @@ def execute_python_code(
         .replace("__DATASET_MAP_JSON__", repr(resolved_map))
         .replace("__HAS_TESTS_JSON__", repr(has_tests))
         .replace("__MAX_OUTPUT_CHARS__", repr(SANDBOX_MAX_OUTPUT_CHARS))
+        .replace("__NEEDS_MPL_JSON__", repr(needs_mpl))
+        .replace("__NEEDS_PD_JSON__", repr(needs_pd))
     )
 
     with _SANDBOX_SEMAPHORE:
@@ -572,6 +607,7 @@ def execute_python_code(
             env["OPENBLAS_NUM_THREADS"] = "1"
             env["MKL_NUM_THREADS"] = "1"
             env["NUMEXPR_NUM_THREADS"] = "1"
+            env["JOBLIB_MULTIPROCESSING"] = "0"
 
             t0 = time.perf_counter()
             preexec = None
