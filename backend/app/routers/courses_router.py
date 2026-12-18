@@ -69,6 +69,9 @@ def list_courses(
         done_lessons = sum(1 for l in c.lessons if l.id in completed_ids)
         total_problems = len(c.problems)
         solved_problems = sum(1 for p in c.problems if p.id in passed_problem_ids)
+        lesson_minutes = sum(l.duration_minutes for l in c.lessons)
+        total_minutes = lesson_minutes + total_problems * 15 + len(c.quizzes) * 10
+        estimated_hours = max(1, round(total_minutes / 60))
         result.append(
             {
                 "id": c.id,
@@ -79,7 +82,9 @@ def list_courses(
                 "category": c.category,
                 "skill_domain": c.skill_domain,
                 "thumbnail_color": c.thumbnail_color,
-                "estimated_hours": c.estimated_hours,
+                "estimated_hours": estimated_hours,
+                "lesson_minutes": lesson_minutes,
+                "total_minutes": total_minutes,
                 "order_index": c.order_index,
                 "total_lessons": total_lessons,
                 "completed_lessons": done_lessons,
@@ -175,7 +180,7 @@ def get_course_detail(
                 "question": item["question"],
                 "options": item["options"],
             }
-            if current_user and current_user.role == "instructor":
+            if current_user and current_user.role in ("instructor", "admin"):
                 safe_q["correct_index"] = item["correct_index"]
                 safe_q["explanation"] = item.get("explanation", "")
             safe_questions.append(safe_q)
@@ -196,6 +201,10 @@ def get_course_detail(
             }
         )
 
+    lesson_minutes = sum(l.duration_minutes for l in course.lessons)
+    total_minutes = lesson_minutes + len(course.problems) * 15 + len(quizzes_out) * 10
+    estimated_hours = max(1, round(total_minutes / 60))
+
     return {
         "id": course.id,
         "slug": course.slug,
@@ -205,7 +214,9 @@ def get_course_detail(
         "category": course.category,
         "skill_domain": course.skill_domain,
         "thumbnail_color": course.thumbnail_color,
-        "estimated_hours": course.estimated_hours,
+        "estimated_hours": estimated_hours,
+        "lesson_minutes": lesson_minutes,
+        "total_minutes": total_minutes,
         "enrolled": is_enrolled,
         "lessons": lessons_out,
         "problems": problems_out,

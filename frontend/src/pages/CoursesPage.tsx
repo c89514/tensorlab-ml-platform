@@ -3,6 +3,14 @@ import { Link } from 'react-router-dom';
 import { apiFetch, DOMAIN_LABELS, LEVEL_LABELS } from '../api';
 import { CourseSummary } from '../types';
 
+function formatDuration(mins: number): string {
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  if (h === 0) return `${m} phút`;
+  if (m === 0) return `${h} giờ`;
+  return `${h} giờ ${m} phút`;
+}
+
 export function CoursesPage() {
   const [courses, setCourses] = useState<CourseSummary[]>([]);
   const [levelFilter, setLevelFilter] = useState('all');
@@ -91,10 +99,12 @@ export function CoursesPage() {
 
                   <div className="pt-2 flex items-center justify-between text-[13px] text-slate-500 tabular-nums">
                     <span>
-                      {c.total_lessons} bài giảng · {c.total_problems} bài tập
+                      {c.total_lessons} bài ({c.lesson_minutes ?? c.total_lessons * 20} phút) · {c.total_problems} bài tập
                       {c.enrolled ? ' · Đã ghi danh' : ''}
                     </span>
-                    <span>{c.estimated_hours} giờ học</span>
+                    <span>
+                      Tổng ~{formatDuration(c.total_minutes ?? c.estimated_hours * 60)}
+                    </span>
                   </div>
                 </div>
               </div>

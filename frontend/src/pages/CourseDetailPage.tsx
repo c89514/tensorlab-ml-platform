@@ -4,18 +4,32 @@ import {
   ArrowLeft,
   BookOpen,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Circle,
   Code2,
   ExternalLink,
   HelpCircle,
   Play,
+  RotateCcw,
+  Tag,
   Terminal,
   Video,
 } from 'lucide-react';
 import { apiFetch, LEVEL_LABELS } from '../api';
 import { useAuth } from '../AuthContext';
+import { LessonInteractiveWidget } from '../components/LessonInteractiveWidget';
 import { MarkdownMath } from '../components/MarkdownMath';
+import { LESSON_ENRICHMENTS, ML_GLOSSARY } from '../data/lessonEnrichments';
 import { CourseDetail, ExecutionResult } from '../types';
+
+function formatDuration(mins: number): string {
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  if (h === 0) return `${m} phút`;
+  if (m === 0) return `${h} giờ`;
+  return `${h} giờ ${m} phút`;
+}
 
 type ParsedVideo =
   | { kind: 'youtube'; embedUrl: string; watchUrl: string }
@@ -57,6 +71,8 @@ export function CourseDetailPage() {
 
   const [exampleResult, setExampleResult] = useState<ExecutionResult | null>(null);
   const [runningExample, setRunningExample] = useState(false);
+  const [quickChecks, setQuickChecks] = useState<Record<string, number>>({});
+  const [selectedGlossaryKey, setSelectedGlossaryKey] = useState<string | null>(null);
 
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [quizResult, setQuizResult] = useState<{
@@ -104,9 +120,15 @@ export function CourseDetailPage() {
     );
   }
 
-  const activeLesson =
-    course.lessons.find((l) => l.slug === selectedLessonSlug) || course.lessons[0] || null;
+  const activeLessonIndex = course.lessons.findIndex((l) => l.slug === selectedLessonSlug);
+  const resolvedIndex = activeLessonIndex >= 0 ? activeLessonIndex : 0;
+  const activeLesson = course.lessons[resolvedIndex] || null;
+  const prevLesson = resolvedIndex > 0 ? course.lessons[resolvedIndex - 1] : null;
+  const nextLesson = resolvedIndex < course.lessons.length - 1 ? course.lessons[resolvedIndex + 1] : null;
   const activeQuiz = course.quizzes[0] || null;
+  const lessonMinutes = course.lesson_minutes ?? course.lessons.reduce((a, l) => a + l.duration_minutes, 0);
+  const totalMinutes = course.total_minutes ?? lessonMinutes + course.problems.length * 15 + course.quizzes.length * 10;
+  const enrichment = activeLesson ? LESSON_ENRICHMENTS[activeLesson.slug] : undefined;
 
   const handleToggleComplete = async (lessonId: number) => {
     if (!user) return;
@@ -167,7 +189,7 @@ export function CourseDetailPage() {
         </div>
         <div className="flex items-center gap-3">
           <span className="text-[13px] font-medium text-slate-600 tabular-nums">
-            {LEVEL_LABELS[course.level] || course.level} · {course.estimated_hours} giờ
+            {LEVEL_LABELS[course.level] || course.level} · {lessonMinutes} phút bài giảng · Tổng ~{formatDuration(totalMinutes)}
           </span>
           {user && (
             <button
@@ -203,6 +225,7 @@ export function CourseDetailPage() {
                       setActiveMode('lesson');
                       setSelectedLessonSlug(les.slug);
                       setExampleResult(null);
+                      setSelectedGlossaryKey(null);
                     }}
                     className={`w-full text-left px-3.5 py-3 text-[13px] flex items-start gap-2.5 transition-colors ease-lab ${
                       isSelected ? 'bg-blue-50/80 text-[#1D4ED8]' : 'bg-white text-slate-700 hover:bg-slate-50'
@@ -248,7 +271,7 @@ export function CourseDetailPage() {
               >
                 <div className="font-semibold">{activeQuiz.title}</div>
                 <div className="text-[12px] text-slate-500 mt-0.5 tabular-nums">
-                  {activeQuiz.questions.length} câu hỏi trắc nghiệm
+                  {activeQuiz.questions.length} câu hỏi trắc nghiệm · ~10 phút
                   {activeQuiz.last_attempt ? ` · Điểm gần nhất: ${activeQuiz.last_attempt.score}%` : ''}
                 </div>
               </button>
@@ -365,6 +388,8 @@ export function CourseDetailPage() {
 
               <MarkdownMath content={activeLesson.content_md} />
 
+              <LessonInteractiveWidget lessonSlug={activeLesson.slug} />
+
               {activeLesson.code_example && (
                 <div className="bg-[#0E1117] border border-slate-800 rounded-xl overflow-hidden">
                   <div className="flex items-center justify-between px-4 py-2.5 bg-[#161B22] border-b border-slate-800">
@@ -396,6 +421,151 @@ export function CourseDetailPage() {
                   )}
                 </div>
               )}
+
+              {enrichment?.quickCheck && (
+                <div className="bg-slate-50 border border-slate-200 rounded-xl p-5 space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[13px] font-bold text-slate-950 flex items-center gap-1.5">
+                      <HelpCircle className="w-4 h-4 text-[#1D4ED8]" /> Kiểm tra hiểu bài nhanh
+                    </span>
+                    {quickChecks[activeLesson.slug] !== undefined && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setQuickChecks((prev) => {
+                            const next = { ...prev };
+                            delete next[activeLesson.slug];
+                            return next;
+                          })
+                        }
+                        className="inline-flex items-center gap-1 text-[12px] font-medium text-slate-500 hover:text-[#1D4ED8]"
+                      >
+                        <RotateCcw className="w-3 h-3" /> Thử lại
+                      </button>
+                    )}
+                  </div>
+                  <div className="text-[14px] font-semibold text-slate-900">
+                    {enrichment.quickCheck.question}
+                  </div>
+                  <div className="space-y-2">
+                    {enrichment.quickCheck.options.map((opt, idx) => {
+                      const picked = quickChecks[activeLesson.slug];
+                      const isPicked = picked === idx;
+                      let cls =
+                        'bg-white border-slate-200 text-slate-700 hover:border-slate-300 hover:bg-slate-100/70';
+                      if (picked !== undefined) {
+                        if (isPicked && opt.isCorrect) {
+                          cls = 'bg-emerald-50 border-emerald-400 text-emerald-950 font-medium';
+                        } else if (isPicked && !opt.isCorrect) {
+                          cls = 'bg-rose-50 border-rose-300 text-rose-900';
+                        } else if (opt.isCorrect) {
+                          cls = 'bg-emerald-50/60 border-emerald-200 text-emerald-900';
+                        }
+                      }
+                      return (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() =>
+                            setQuickChecks((prev) => ({ ...prev, [activeLesson.slug]: idx }))
+                          }
+                          className={`w-full text-left px-3.5 py-2.5 rounded-lg border text-[13px] transition-colors ease-lab ${cls}`}
+                        >
+                          {opt.text}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {quickChecks[activeLesson.slug] !== undefined && (
+                    <div
+                      className={`text-[13px] rounded-lg border p-3 ${
+                        enrichment.quickCheck.options[quickChecks[activeLesson.slug]]?.isCorrect
+                          ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                          : 'bg-amber-50 border-amber-200 text-amber-900'
+                      }`}
+                    >
+                      {enrichment.quickCheck.options[quickChecks[activeLesson.slug]]?.feedback}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {enrichment?.glossary && enrichment.glossary.length > 0 && (
+                <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3">
+                  <div className="text-[13px] font-bold text-slate-900 flex items-center gap-1.5">
+                    <Tag className="w-4 h-4 text-[#1D4ED8]" /> Từ khóa bài học (Bấm để xem giải thích Việt - Anh)
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {enrichment.glossary.map((key) => {
+                      const entry = ML_GLOSSARY[key];
+                      if (!entry) return null;
+                      const active = selectedGlossaryKey === key;
+                      return (
+                        <button
+                          key={key}
+                          type="button"
+                          onClick={() => setSelectedGlossaryKey(active ? null : key)}
+                          className={`px-3 py-1.5 rounded-lg border text-[12px] font-medium transition-colors ease-lab ${
+                            active
+                              ? 'bg-[#1D4ED8] border-[#1D4ED8] text-white'
+                              : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-[#1D4ED8]/50 hover:text-[#1D4ED8]'
+                          }`}
+                        >
+                          {entry.termVi} ({entry.termEn})
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {selectedGlossaryKey && ML_GLOSSARY[selectedGlossaryKey] && (
+                    <div className="p-3 rounded-lg bg-blue-50/70 border border-blue-200 text-[13px] text-slate-800">
+                      <strong className="text-[#1D4ED8]">
+                        {ML_GLOSSARY[selectedGlossaryKey].termVi} ({ML_GLOSSARY[selectedGlossaryKey].termEn}):{' '}
+                      </strong>
+                      {ML_GLOSSARY[selectedGlossaryKey].definition}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200">
+                {prevLesson ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedLessonSlug(prevLesson.slug);
+                      setExampleResult(null);
+                      setSelectedGlossaryKey(null);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-[13px] font-semibold text-slate-800 transition-colors ease-lab"
+                  >
+                    <ChevronLeft className="w-4 h-4" /> Bài trước
+                  </button>
+                ) : (
+                  <span />
+                )}
+
+                {nextLesson ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedLessonSlug(nextLesson.slug);
+                      setExampleResult(null);
+                      setSelectedGlossaryKey(null);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-[13px] font-semibold transition-colors ease-lab"
+                  >
+                    Bài tiếp theo <ChevronRight className="w-4 h-4" />
+                  </button>
+                ) : activeQuiz ? (
+                  <button
+                    type="button"
+                    onClick={() => setActiveMode('quiz')}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-[13px] font-semibold transition-colors ease-lab"
+                  >
+                    <HelpCircle className="w-4 h-4" /> Làm bài kiểm tra cuối khóa
+                  </button>
+                ) : null}
+              </div>
             </div>
           ) : activeMode === 'quiz' && activeQuiz ? (
             <div className="space-y-6">

@@ -20,6 +20,8 @@ export interface CourseSummary {
   skill_domain: string;
   thumbnail_color: string;
   estimated_hours: number;
+  lesson_minutes?: number;
+  total_minutes?: number;
   order_index: number;
   total_lessons: number;
   completed_lessons: number;
@@ -73,6 +75,8 @@ export interface CourseDetail {
   skill_domain: string;
   thumbnail_color: string;
   estimated_hours: number;
+  lesson_minutes?: number;
+  total_minutes?: number;
   enrolled?: boolean;
   lessons: LessonItem[];
   problems: {

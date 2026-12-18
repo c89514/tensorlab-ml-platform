@@ -230,7 +230,11 @@ def test_profile_change_and_forgot_reset_password(client: TestClient):
 def test_courses_enrollment_lessons_and_quiz(client: TestClient):
     headers = _login(client, "hocvien@tensorlab.vn", "123456")
     courses = client.get("/api/courses", headers=headers).json()
-    assert len(courses) >= 6
+    assert len(courses) == 6
+    assert sum(c["total_lessons"] for c in courses) == 23
+    for c in courses:
+        assert c["total_minutes"] == c["lesson_minutes"] + c["total_problems"] * 15 + 10
+        assert c["estimated_hours"] == max(1, round(c["total_minutes"] / 60))
 
     cid = courses[2]["id"]
     enr1 = client.post(f"/api/courses/{cid}/enroll", headers=headers)
@@ -238,14 +242,20 @@ def test_courses_enrollment_lessons_and_quiz(client: TestClient):
     enr2 = client.post(f"/api/courses/{cid}/enroll", headers=headers)
     assert enr2.status_code == 200 and enr2.json()["enrolled"] is False
 
+    for c in courses:
+        c_det = client.get(f"/api/courses/{c['slug']}", headers=headers).json()
+        assert len(c_det["lessons"]) == c["total_lessons"]
+        assert all(l.get("video_url") and l.get("video_title") for l in c_det["lessons"])
+        assert len(c_det["quizzes"]) == 1
+        assert len(c_det["quizzes"][0]["questions"]) == len(c_det["lessons"])
+
     detail = client.get(f"/api/courses/{courses[0]['slug']}", headers=headers).json()
-    assert len(detail["lessons"]) >= 4
-    assert all(l.get("video_url") and l.get("video_title") for l in detail["lessons"])
+    assert len(detail["lessons"]) == 4
     assert any(l["video_url"] == "/api/videos/tensorlab_gradient_descent.mp4" for l in detail["lessons"])
-    vid_res = client.get("/api/videos/tensorlab_gradient_descent.mp4")
-    assert vid_res.status_code == 200
-    assert vid_res.headers.get("content-type", "").startswith("video/mp4")
-    assert len(detail["quizzes"]) >= 1
+    for fname in ("tensorlab_gradient_descent.mp4", "tensorlab_linear_regression.mp4"):
+        vid_res = client.get(f"/api/videos/{fname}")
+        assert vid_res.status_code == 200
+        assert vid_res.headers.get("content-type", "").startswith("video/mp4")
 
     les_id = detail["lessons"][0]["id"]
     assert client.post(f"/api/lessons/{les_id}/complete", headers=headers).status_code == 200

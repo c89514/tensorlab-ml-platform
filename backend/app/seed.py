@@ -270,7 +270,7 @@ def seed_database(db: Session) -> None:
             "category": "Toán & Tối ưu",
             "skill_domain": "linear_algebra",
             "thumbnail_color": "from-cyan-500 to-blue-600",
-            "estimated_hours": 6,
+            "estimated_hours": 3,
             "order_index": 1,
             "lessons": [
                 {
@@ -351,7 +351,7 @@ print(np.round(X_norm, 3))""",
                 {
                     "slug": "gradient-descent-intuition",
                     "title": "Bài 1.3: Đạo hàm & Thuật toán Gradient Descent",
-                    "duration_minutes": 25,
+                    "duration_minutes": 20,
                     "order_index": 3,
                     "skill_domain": "optimization",
                     "video_url": "/api/videos/tensorlab_gradient_descent.mp4",
@@ -389,7 +389,7 @@ for step in range(10):
                 {
                     "slug": "softmax-and-numerical-stability",
                     "title": "Bài 1.4: Hàm Softmax & Ổn định Số học",
-                    "duration_minutes": 25,
+                    "duration_minutes": 20,
                     "order_index": 4,
                     "skill_domain": "linear_algebra",
                     "video_url": "https://www.youtube.com/watch?v=fXxkoNFY-lA",
@@ -422,19 +422,26 @@ print("Xác suất:", np.round(probs, 4), "Tổng:", probs.sum())""",
                 "questions": [
                     {
                         "id": "q1",
-                        "question": "Tại sao cần trừ đi max(z) trước khi tính exp(z) trong hàm Softmax?",
+                        "question": "(Bài 1.1) Điểm khác biệt cốt lõi giữa Machine Learning và lập trình truyền thống là gì?",
                         "options": [
-                            "Để tăng tốc độ tính tích phân",
-                            "Để tránh hiện tượng tràn số (overflow) gây ra NaN mà vẫn giữ nguyên kết quả xác suất",
-                            "Để biến đổi tất cả giá trị đầu ra thành số âm",
-                            "Để giảm số chiều của vector logits",
+                            "Machine Learning không cần dữ liệu đầu vào",
+                            "Thay vì viết tay quy tắc cứng if-else, mô hình tự học quy luật từ dữ liệu và đáp án",
+                            "Machine Learning chỉ chạy được trên ngôn ngữ C++",
+                            "Lập trình truyền thống luôn chính xác hơn với ảnh và văn bản",
                         ],
                         "correct_index": 1,
-                        "explanation": "Vì e^(z - c) / sum(e^(z - c)) = e^z / sum(e^z), trừ max(z) giúp số mũ lớn nhất bằng 0 nên không bao giờ bị tràn số float64.",
+                        "explanation": "ML sử dụng dữ liệu (X, y) và thuật toán tối ưu để tự tìm tham số mô hình thay vì liệt kê luật thủ công.",
                     },
                     {
                         "id": "q2",
-                        "question": "Trong công thức Gradient Descent: x_{t+1} = x_t - lr * grad, điều gì xảy ra nếu learning rate (lr) quá lớn?",
+                        "question": "(Bài 1.2) Cho ma trận X có shape (100, 5) và vector w có shape (5,). Kết quả X @ w có shape là bao nhiêu?",
+                        "options": ["(5, 100)", "(100,)", "(100, 5)", "(5,)"],
+                        "correct_index": 1,
+                        "explanation": "Phép nhân ma trận (100, 5) với vector (5,) cho ra vector 1D có shape (100,).",
+                    },
+                    {
+                        "id": "q3",
+                        "question": "(Bài 1.3) Trong Gradient Descent x_{t+1} = x_t - lr * grad, điều gì xảy ra nếu learning rate (lr) quá lớn?",
                         "options": [
                             "Mô hình luôn hội tụ nhanh hơn về đúng cực tiểu toàn cục",
                             "Gradient tự động bằng 0",
@@ -442,14 +449,19 @@ print("Xác suất:", np.round(probs, 4), "Tổng:", probs.sum())""",
                             "Số chiều của ma trận trọng số bị thay đổi",
                         ],
                         "correct_index": 2,
-                        "explanation": "Learning rate quá lớn khiến bước nhảy vượt qua thung lũng cực tiểu sang sườn dốc đối diện với độ cao lớn hơn.",
+                        "explanation": "Learning rate quá lớn khiến bước nhảy vượt qua đáy thung lũng sang bờ dốc cao hơn.",
                     },
                     {
-                        "id": "q3",
-                        "question": "Cho ma trận X có shape (100, 5) và w có shape (5,). Kết quả X @ w có shape là bao nhiêu?",
-                        "options": ["(5, 100)", "(100,)", "(100, 5)", "(5,)"],
+                        "id": "q4",
+                        "question": "(Bài 1.4) Tại sao cần trừ đi max(z) trước khi tính exp(z) trong hàm Softmax?",
+                        "options": [
+                            "Để tăng tốc độ tính tích phân",
+                            "Để tránh hiện tượng tràn số (overflow) gây ra NaN mà vẫn giữ nguyên kết quả xác suất",
+                            "Để biến đổi tất cả giá trị đầu ra thành số âm",
+                            "Để giảm số chiều của vector logits",
+                        ],
                         "correct_index": 1,
-                        "explanation": "Phép nhân ma trận (100, 5) với vector (5,) cho ra vector 1D có shape (100,).",
+                        "explanation": "Vì e^(z - c) / sum(e^(z - c)) = e^z / sum(e^z), trừ max(z) giúp số mũ lớn nhất bằng 0 nên không bị tràn số float64.",
                     },
                 ],
             },
@@ -462,13 +474,13 @@ print("Xác suất:", np.round(probs, 4), "Tổng:", probs.sum())""",
             "category": "Học máy Có giám sát",
             "skill_domain": "supervised_ml",
             "thumbnail_color": "from-emerald-500 to-teal-600",
-            "estimated_hours": 8,
+            "estimated_hours": 3,
             "order_index": 2,
             "lessons": [
                 {
                     "slug": "linear-regression-normal-equation",
                     "title": "Bài 2.1: Hồi quy Tuyến tính & Nghiệm đóng (Closed-Form)",
-                    "duration_minutes": 25,
+                    "duration_minutes": 20,
                     "order_index": 1,
                     "skill_domain": "supervised_ml",
                     "video_url": "/api/videos/tensorlab_linear_regression.mp4",
@@ -501,7 +513,7 @@ print("Hệ số [bias, area_m2, bedrooms]:", np.round(theta, 4))""",
                 {
                     "slug": "overfitting-regularization-ridge",
                     "title": "Bài 2.2: Underfitting, Overfitting & Regularization (Ridge / Lasso)",
-                    "duration_minutes": 25,
+                    "duration_minutes": 20,
                     "order_index": 2,
                     "skill_domain": "supervised_ml",
                     "video_url": "https://www.youtube.com/watch?v=XwHrUa1qArE",
@@ -537,7 +549,7 @@ print("Lasso coef:", np.round(lasso.coef_, 3))""",
                 {
                     "slug": "logistic-regression-classification",
                     "title": "Bài 2.3: Hồi quy Logistic & Hàm mất mát Cross-Entropy",
-                    "duration_minutes": 30,
+                    "duration_minutes": 25,
                     "order_index": 3,
                     "skill_domain": "supervised_ml",
                     "video_url": "https://www.youtube.com/watch?v=p61oJFLoecQ",
@@ -605,7 +617,31 @@ print(classification_report(y_true, y_pred, digits=3))""",
                 "questions": [
                     {
                         "id": "q1",
-                        "question": "Tại sao cần clip xác suất dự đoán vào [1e-15, 1 - 1e-15] khi tính Binary Cross-Entropy?",
+                        "question": "(Bài 2.1) Vì sao khi lập trình Normal Equation cho Hồi quy Tuyến tính nên dùng np.linalg.pinv thay vì np.linalg.inv?",
+                        "options": [
+                            "Vì np.linalg.pinv hoạt động an toàn ngay cả khi X^T X suy biến do các cột đa cộng tuyến",
+                            "Vì np.linalg.inv chỉ dùng được cho phân loại nhị phân",
+                            "Vì np.linalg.pinv tự động chuẩn hóa nhãn y về [0, 1]",
+                            "Vì Normal Equation không tính được nếu có bias",
+                        ],
+                        "correct_index": 0,
+                        "explanation": "Giả nghịch đảo Moore-Penrose (pinv) tránh lỗi Singular Matrix khi các đặc trưng phụ thuộc tuyến tính.",
+                    },
+                    {
+                        "id": "q2",
+                        "question": "(Bài 2.2) Điểm khác biệt thực tế giữa Ridge (L2) và Lasso (L1) là gì?",
+                        "options": [
+                            "Ridge tự động xóa bỏ toàn bộ dữ liệu test",
+                            "Lasso có xu hướng ép nhiều trọng số về đúng 0 (chọn lọc đặc trưng), còn Ridge thu nhỏ đều các trọng số",
+                            "Ridge làm tăng Overfitting còn Lasso làm tăng độ lệch bias về vô cực",
+                            "Lasso chỉ áp dụng được cho bài toán phân cụm K-Means",
+                        ],
+                        "correct_index": 1,
+                        "explanation": "Chuẩn L1 tạo nghiệm thưa (sparse weights) đưa các đặc trưng nhiễu về đúng 0.",
+                    },
+                    {
+                        "id": "q3",
+                        "question": "(Bài 2.3) Tại sao cần clip xác suất dự đoán vào [1e-15, 1 - 1e-15] khi tính Binary Cross-Entropy?",
                         "options": [
                             "Để tăng độ chính xác của Accuracy",
                             "Để tránh log(0) sinh ra -inf hoặc NaN",
@@ -616,23 +652,16 @@ print(classification_report(y_true, y_pred, digits=3))""",
                         "explanation": "Hàm log(0) không xác định (-inf). Clipping đảm bảo giá trị luôn nằm trong miền dương an toàn.",
                     },
                     {
-                        "id": "q2",
-                        "question": "Hành động nào gây ra lỗi rò rỉ dữ liệu (Data Leakage)?",
+                        "id": "q4",
+                        "question": "(Bài 2.4) Hành động nào gây ra lỗi rò rỉ dữ liệu (Data Leakage) trong quy trình ML?",
                         "options": [
                             "Dùng StandardScaler().fit_transform(X) trên toàn bộ dữ liệu trước khi gọi train_test_split",
                             "Đặt StandardScaler bên trong sklearn.pipeline.Pipeline",
                             "Dùng random_state cố định khi chia tập train/test",
-                            "Tính F1-score trên tập test độc lập",
+                            "Tính F1-Score trên tập test độc lập",
                         ],
                         "correct_index": 0,
-                        "explanation": "Chuẩn hóa trên toàn bộ tập dữ liệu làm mean và std của tập test bị rò rỉ vào quá trình huấn luyện.",
-                    },
-                    {
-                        "id": "q3",
-                        "question": "Khi dữ liệu mất cân bằng lớp nghiêm trọng, chỉ số nào phản ánh tốt hơn Accuracy?",
-                        "options": ["Mean Squared Error", "F1-Score (hoặc Precision/Recall)", "R-squared", "Số lượng epoch"],
-                        "correct_index": 1,
-                        "explanation": "F1-Score cân bằng giữa Precision và Recall trên lớp thiểu số quan tâm.",
+                        "explanation": "Chuẩn hóa toàn bộ tập dữ liệu trước khi tách làm thông tin mean và std của tập test rò rỉ vào lúc huấn luyện.",
                     },
                 ],
             },
@@ -645,13 +674,13 @@ print(classification_report(y_true, y_pred, digits=3))""",
             "category": "Học không giám sát",
             "skill_domain": "unsupervised_ml",
             "thumbnail_color": "from-violet-500 to-purple-600",
-            "estimated_hours": 5,
+            "estimated_hours": 2,
             "order_index": 3,
             "lessons": [
                 {
                     "slug": "kmeans-clustering-intuition",
                     "title": "Bài 3.1: Phân biệt Supervised vs Unsupervised & Phân cụm K-Means",
-                    "duration_minutes": 25,
+                    "duration_minutes": 20,
                     "order_index": 1,
                     "skill_domain": "unsupervised_ml",
                     "video_url": "https://www.youtube.com/watch?v=oW2VGubmt_c",
@@ -680,7 +709,7 @@ print(df.describe().round(2))""",
                 {
                     "slug": "pca-eigen-decomposition",
                     "title": "Bài 3.2: Giảm chiều dữ liệu với PCA & Ma trận Hiệp phương sai",
-                    "duration_minutes": 30,
+                    "duration_minutes": 25,
                     "order_index": 2,
                     "skill_domain": "unsupervised_ml",
                     "video_url": "https://www.youtube.com/watch?v=6N8XYvi5BuM",
@@ -712,7 +741,7 @@ print("Tỷ lệ phương sai giữ lại:", np.round(eigvals / eigvals.sum(), 3
                 {
                     "slug": "evaluating-unsupervised-models",
                     "title": "Bài 3.3: Chọn số cụm K tối ưu (Elbow, Silhouette) & Vector hóa",
-                    "duration_minutes": 20,
+                    "duration_minutes": 15,
                     "order_index": 3,
                     "skill_domain": "unsupervised_ml",
                     "video_url": "https://www.youtube.com/watch?v=l-SV-CuTi6c",
@@ -744,7 +773,19 @@ print("Nhãn cụm gần nhất:", np.argmin(dists, axis=1))""",
                 "questions": [
                     {
                         "id": "q1",
-                        "question": "Trước khi tính ma trận hiệp phương sai trong PCA, bước bắt buộc đầu tiên là gì?",
+                        "question": "(Bài 3.1) Trong K-Means, bước cập nhật tâm cụm thực hiện phép tính gì?",
+                        "options": [
+                            "Tìm trung vị của tất cả điểm trên toàn tập dữ liệu",
+                            "Tính trung bình cộng (mean) tọa độ các điểm đang được gán vào cụm đó",
+                            "Chọn điểm xa nhất làm tâm mới",
+                            "Tính tích có hướng các vector",
+                        ],
+                        "correct_index": 1,
+                        "explanation": "Trung bình cộng là điểm cực tiểu hóa tổng bình phương khoảng cách Euclidean trong cụm.",
+                    },
+                    {
+                        "id": "q2",
+                        "question": "(Bài 3.2) Trước khi tính ma trận hiệp phương sai trong PCA, bước bắt buộc đầu tiên là gì?",
                         "options": [
                             "Áp dụng hàm Softmax lên từng hàng",
                             "Trừ giá trị trung bình của từng đặc trưng (mean centering)",
@@ -755,16 +796,16 @@ print("Nhãn cụm gần nhất:", np.argmin(dists, axis=1))""",
                         "explanation": "PCA yêu cầu dữ liệu được đưa về tâm 0 (X - mean) trước khi phân rã phương sai.",
                     },
                     {
-                        "id": "q2",
-                        "question": "Trong K-Means, bước cập nhật tâm cụm thực hiện phép tính gì?",
+                        "id": "q3",
+                        "question": "(Bài 3.3) Hệ số Silhouette Score càng gần +1 cho thấy điều gì?",
                         "options": [
-                            "Tìm trung vị của tất cả điểm trên toàn tập dữ liệu",
-                            "Tính trung bình cộng (mean) tọa độ các điểm đang được gán vào cụm đó",
-                            "Chọn điểm xa nhất làm tâm mới",
-                            "Tính tích có hướng các vector",
+                            "Các cụm gắn kết chặt chẽ bên trong và tách biệt rõ với cụm khác",
+                            "Các cụm chồng lấn lên nhau hoàn toàn",
+                            "Mọi điểm dữ liệu đều bị gán nhầm cụm",
+                            "Thuật toán chưa hội tụ sau 1 vòng lặp",
                         ],
-                        "correct_index": 1,
-                        "explanation": "Trung bình cộng là điểm cực tiểu hóa tổng bình phương khoảng cách Euclidean trong cụm.",
+                        "correct_index": 0,
+                        "explanation": "Silhouette gần +1 nghĩa là khoảng cách trong cụm nhỏ hơn nhiều so với khoảng cách tới cụm lân cận.",
                     },
                 ],
             },
@@ -777,7 +818,7 @@ print("Nhãn cụm gần nhất:", np.argmin(dists, axis=1))""",
             "category": "Deep Learning",
             "skill_domain": "deep_learning",
             "thumbnail_color": "from-amber-500 to-rose-600",
-            "estimated_hours": 10,
+            "estimated_hours": 3,
             "order_index": 4,
             "lessons": [
                 {
@@ -815,7 +856,7 @@ print("Backward dx:", dx)""",
                 {
                     "slug": "scaled-dot-product-attention",
                     "title": "Bài 4.2: Từ MLP đến Cơ chế Scaled Dot-Product Attention",
-                    "duration_minutes": 35,
+                    "duration_minutes": 30,
                     "order_index": 2,
                     "skill_domain": "deep_learning",
                     "video_url": "https://www.youtube.com/watch?v=lA1pgMgY1eA",
@@ -843,7 +884,7 @@ print("Causal Mask (0 = được nhìn, -1e9 = bị che):\\n", causal_mask)""",
                 {
                     "slug": "transformer-architecture-overview",
                     "title": "Bài 4.3: Residual Skip Connection, ResNet & Multi-Head Attention",
-                    "duration_minutes": 25,
+                    "duration_minutes": 20,
                     "order_index": 3,
                     "skill_domain": "deep_learning",
                     "video_url": "https://www.youtube.com/watch?v=cKiSEvuQxUQ",
@@ -874,7 +915,14 @@ print("Shape gốc:", X.shape, "-> Multi-Head:", Xh.shape)""",
                 "questions": [
                     {
                         "id": "q1",
-                        "question": "Trong công thức Scaled Dot-Product Attention, việc chia QK^T cho sqrt(d_k) nhằm mục đích gì?",
+                        "question": "(Bài 4.1) Trong lan truyền ngược (Backpropagation) qua hàm ReLU(x) = max(0, x), gradient truyền ngược về các vị trí x <= 0 bằng bao nhiêu?",
+                        "options": ["Giữ nguyên bằng dy", "Bằng 0", "Bằng -1", "Nhân đôi lên 2 * dy"],
+                        "correct_index": 1,
+                        "explanation": "Tại các phần tử x <= 0 bị đóng cổng lúc forward, đạo hàm ReLU bằng 0 nên gradient truyền ngược cũng bị triệt tiêu về 0.",
+                    },
+                    {
+                        "id": "q2",
+                        "question": "(Bài 4.2) Trong công thức Scaled Dot-Product Attention, việc chia QK^T cho sqrt(d_k) nhằm mục đích gì?",
                         "options": [
                             "Giảm số lượng tham số cần lưu trữ",
                             "Giữ phương sai của tích vô hướng ổn định, tránh vùng bão hòa gradient của Softmax",
@@ -885,11 +933,16 @@ print("Shape gốc:", X.shape, "-> Multi-Head:", Xh.shape)""",
                         "explanation": "Khi d_k lớn, tích vô hướng có phương sai lớn đẩy Softmax vào vùng gradient cực nhỏ. Chia sqrt(d_k) đưa phương sai về 1.",
                     },
                     {
-                        "id": "q2",
-                        "question": "Khi dùng Causal Mask trong Transformer decoder, các phần tử bị che (masked) cần đặt giá trị bao nhiêu trước Softmax?",
-                        "options": ["0", "1", "-1e9 (hoặc -inf)", "+1e9"],
-                        "correct_index": 2,
-                        "explanation": "Sau khi đi qua exp(-inf), trọng số attention tại vị trí bị che trở về 0.",
+                        "id": "q3",
+                        "question": "(Bài 4.3) Đường tắt Residual Skip Connection y = x + Sublayer(x) giúp giải quyết vấn đề gì trong mạng rất sâu?",
+                        "options": [
+                            "Giảm hiện tượng tiêu biến gradient (Vanishing Gradient) giúp huấn luyện hàng chục đến hàng trăm tầng ổn định",
+                            "Loại bỏ hoàn toàn nhu cầu dùng hàm kích hoạt",
+                            "Tự động gán nhãn cho tập dữ liệu chưa có nhãn",
+                            "Thay thế cơ chế Attention bằng K-Means",
+                        ],
+                        "correct_index": 0,
+                        "explanation": "Cộng trực tiếp x vào đầu ra tạo đường truyền thẳng cho gradient trong quá trình Backpropagation.",
                     },
                 ],
             },
@@ -954,6 +1007,9 @@ print("Shape gốc:", X.shape, "-> Multi-Head:", Xh.shape)""",
                 if lesson.order_index != l_data["order_index"]:
                     lesson.order_index = l_data["order_index"]
                     changed_l = True
+                if lesson.duration_minutes != l_data["duration_minutes"]:
+                    lesson.duration_minutes = l_data["duration_minutes"]
+                    changed_l = True
                 if l_data.get("video_url") and lesson.video_url != l_data["video_url"]:
                     lesson.video_url = l_data["video_url"]
                     changed_l = True
@@ -984,8 +1040,15 @@ print("Shape gốc:", X.shape, "-> Multi-Head:", Xh.shape)""",
             db.refresh(quiz)
         else:
             quiz = existing_quizzes[0]
+            expected_q_json = json.dumps(q_data["questions"], ensure_ascii=False)
+            changed_q = False
             if quiz.title != q_data["title"]:
                 quiz.title = q_data["title"]
+                changed_q = True
+            if quiz.questions_json != expected_q_json:
+                quiz.questions_json = expected_q_json
+                changed_q = True
+            if changed_q:
                 db.commit()
             for extra_q in existing_quizzes[1:]:
                 if extra_q.title in {

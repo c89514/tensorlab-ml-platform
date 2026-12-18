@@ -7,6 +7,53 @@ import { DatasetSummary, ExecutionResult } from '../types';
 
 const TEMPLATES: { id: string; label: string; dataset: string; code: string }[] = [
   {
+    id: 'python',
+    label: 'Prework: Python cơ bản',
+    dataset: '',
+    code: `# Bài tập chuẩn bị (Google MLCC Prework): Ôn nhanh Python cơ bản
+samples = [(50, 2.5), (80, 4.0), (100, 5.2)]
+
+def estimate_price(area_m2: float, weight: float = 0.05) -> float:
+    return weight * area_m2
+
+for area, real_price in samples:
+    pred = estimate_price(area)
+    print(f"Diện tích {area} m2 -> Dự đoán: {pred:.2f} tỷ (Thực tế: {real_price} tỷ)")
+
+errors = [abs(real - estimate_price(area)) for area, real in samples]
+print("Sai số trung bình:", round(sum(errors) / len(errors), 3))`,
+  },
+  {
+    id: 'numpy',
+    label: 'Prework: NumPy siêu tốc',
+    dataset: '',
+    code: `# Bài tập chuẩn bị (Google MLCC Prework): Làm quen NumPy Vector & Ma trận
+import numpy as np
+
+X = np.array([[50.0, 2.0], [80.0, 3.0], [100.0, 4.0]])
+w = np.array([0.045, 0.25])
+b = 0.1
+
+preds = X @ w + b
+print("Shape ma trận X:", X.shape, "| Shape w:", w.shape)
+print("Dự đoán hàng loạt (Broadcasting):", np.round(preds, 3))
+print("Trung bình từng cột:", X.mean(axis=0, keepdims=True))`,
+  },
+  {
+    id: 'pandas',
+    label: 'Prework: Pandas đọc CSV',
+    dataset: 'housing_vn',
+    code: `# Bài tập chuẩn bị (Google MLCC Prework): Đọc & khám phá CSV bằng Pandas
+import pandas as pd
+
+df = load_dataset("housing_vn")
+print("Số dòng, số cột:", df.shape)
+print("\\n5 dòng đầu tiên:")
+print(df.head())
+print("\\nThống kê mô tả các cột số:")
+print(df.describe().round(2))`,
+  },
+  {
     id: 'housing',
     label: 'Hồi quy Giá nhà VN + Biểu đồ',
     dataset: 'housing_vn',
@@ -123,18 +170,21 @@ plt.show()`,
 export function PlaygroundPage() {
   const [searchParams] = useSearchParams();
   const [datasets, setDatasets] = useState<DatasetSummary[]>([]);
+  const tplParam = searchParams.get('template');
+  const dsParam = searchParams.get('dataset');
+  const matchedTpl = tplParam ? TEMPLATES.find((t) => t.id === tplParam) : undefined;
+
   const [selectedDataset, setSelectedDataset] = useState<string>(
-    searchParams.get('dataset') || 'housing_vn'
+    dsParam || (matchedTpl ? matchedTpl.dataset : TEMPLATES[0].dataset)
   );
   const [activeTemplate, setActiveTemplate] = useState<string>(
-    searchParams.get('dataset') ? '' : TEMPLATES[0].id
+    dsParam ? '' : (matchedTpl ? matchedTpl.id : TEMPLATES[0].id)
   );
   const [code, setCode] = useState<string>(() => {
-    const dsParam = searchParams.get('dataset');
     if (dsParam) {
       return `import pandas as pd\nimport matplotlib.pyplot as plt\n\ndf = load_dataset("${dsParam}")\nprint("Kích thước:", df.shape)\nprint(df.head())\nprint("\\nThống kê mô tả:")\nprint(df.describe().round(2))\n`;
     }
-    return TEMPLATES[0].code;
+    return matchedTpl ? matchedTpl.code : TEMPLATES[0].code;
   });
   const [running, setRunning] = useState(false);
   const [result, setResult] = useState<ExecutionResult | null>(null);

@@ -56,7 +56,7 @@ PLACEMENT_QUESTIONS: list[dict[str, Any]] = [
             "Thành thạo Python (bao gồm list comprehension, cấu trúc dữ liệu)",
         ],
         "prework_title": "Thực hành làm quen cú pháp Python ngay trên Playground",
-        "prework_url": "/playground",
+        "prework_url": "/playground?template=python",
     },
     {
         "id": "p2",
@@ -70,8 +70,8 @@ PLACEMENT_QUESTIONS: list[dict[str, Any]] = [
             "Biết đọc CSV bằng Pandas và tính toán cơ bản với NumPy",
             "Sử dụng thành thạo NumPy vector hóa và xử lý bảng Pandas",
         ],
-        "prework_title": "Ôn nhanh Bài 1.2: Vector, Ma trận & Broadcasting trong NumPy",
-        "prework_url": "/courses/math-and-optimization-ml?lesson=vector-matrix-broadcasting",
+        "prework_title": "Chạy bài tập chuẩn bị NumPy / Pandas Quickstart trên Playground",
+        "prework_url": "/playground?template=numpy",
     },
     {
         "id": "p3",

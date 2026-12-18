@@ -9,7 +9,7 @@ EXTRA_COURSES_DATA = [
         "category": "NLP, CV & RecSys",
         "skill_domain": "nlp_cv",
         "thumbnail_color": "from-pink-500 to-rose-600",
-        "estimated_hours": 8,
+        "estimated_hours": 3,
         "order_index": 5,
         "lessons": [
             {
@@ -84,7 +84,7 @@ print(f"Giao = {inter}, IoU = {iou:.4f}")""",
             {
                 "slug": "tfidf-and-bleu-nlp",
                 "title": "Bài 5.3: Biểu diễn văn bản TF-IDF & Đánh giá BLEU Score",
-                "duration_minutes": 25,
+                "duration_minutes": 20,
                 "order_index": 3,
                 "skill_domain": "nlp_cv",
                 "video_url": "https://www.youtube.com/watch?v=XEdJwjpkzpU",
@@ -109,7 +109,7 @@ print("Từ vựng:", vocab)""",
             {
                 "slug": "collaborative-filtering-recsys",
                 "title": "Bài 5.4: Lọc cộng tác & Tìm kiếm Vector Tương đồng",
-                "duration_minutes": 25,
+                "duration_minutes": 20,
                 "order_index": 4,
                 "skill_domain": "nlp_cv",
                 "video_url": "https://www.youtube.com/watch?v=NWi_oQ916EM",
@@ -138,7 +138,21 @@ for u in range(len(R)):
             "questions": [
                 {
                     "id": "q1",
-                    "question": "Trong TF-IDF, thành phần IDF làm giảm trọng số của loại từ nào?",
+                    "question": "(Bài 5.1) Với ảnh vuông cạnh W=28, kernel K=3, padding P=1 và stride S=1, chiều rộng đầu ra của lớp Conv2D là bao nhiêu?",
+                    "options": ["14", "26", "28", "30"],
+                    "correct_index": 2,
+                    "explanation": "Áp dụng công thức floor((28 - 3 + 2*1)/1) + 1 = 28 (same padding giữ nguyên kích thước ảnh).",
+                },
+                {
+                    "id": "q2",
+                    "question": "(Bài 5.2) Giá trị IoU giữa hai bounding box không giao nhau bằng bao nhiêu?",
+                    "options": ["-1.0", "0.0", "0.5", "1.0"],
+                    "correct_index": 1,
+                    "explanation": "Khi hai khung không có phần giao, diện tích giao bằng 0 nên IoU = 0.0.",
+                },
+                {
+                    "id": "q3",
+                    "question": "(Bài 5.3) Trong TF-IDF, thành phần IDF làm giảm trọng số của loại từ nào?",
                     "options": [
                         "Từ hiếm chỉ xuất hiện trong một văn bản duy nhất",
                         "Từ phổ biến xuất hiện ở hầu hết các văn bản trong tập dữ liệu",
@@ -149,15 +163,8 @@ for u in range(len(R)):
                     "explanation": "Khi df(t) càng lớn (từ xuất hiện ở nhiều văn bản), log((1+N)/(1+df)) càng nhỏ, giúp giảm nhiễu của stop-words.",
                 },
                 {
-                    "id": "q2",
-                    "question": "Giá trị IoU giữa hai bounding box không giao nhau bằng bao nhiêu?",
-                    "options": ["-1.0", "0.0", "0.5", "1.0"],
-                    "correct_index": 1,
-                    "explanation": "Khi hai khung không có phần giao, diện tích giao bằng 0 nên IoU = 0.0.",
-                },
-                {
-                    "id": "q3",
-                    "question": "Điểm khác biệt chính của Adjusted Cosine Similarity so với Cosine thông thường trong Item-CF là gì?",
+                    "id": "q4",
+                    "question": "(Bài 5.4) Điểm khác biệt chính của Adjusted Cosine Similarity so với Cosine thông thường trong Item-CF là gì?",
                     "options": [
                         "Trừ đi điểm trung bình đánh giá của từng người dùng (user mean-centering)",
                         "Chỉ tính trên các sản phẩm có giá trị 0",
@@ -172,18 +179,18 @@ for u in range(len(R)):
     },
     {
         "slug": "preprocessing-timeseries-mlops",
-        "title": "Khóa 6: Tiền xử lý Dữ liệu, Chuỗi thời gian & MLOps",
-        "description": "Chuẩn hóa dữ liệu chuẩn quy trình ML, kiểm định K-Fold Cross-Validation, phân tích chuỗi thời gian EMA/Lag và giám sát Data Drift trong vận hành thực tế.",
+        "title": "Khóa 6: Dữ liệu, Chuỗi thời gian, MLOps & AI Công bằng",
+        "description": "Xử lý dữ liệu số & phân loại (One-Hot, Embedding), K-Fold CV, chuỗi thời gian EMA/Lag, giám sát Data Drift (PSI) và kiểm tra tính công bằng trong Học máy (ML Fairness).",
         "level": "intermediate",
         "category": "Tiền xử lý & MLOps",
         "skill_domain": "preprocessing",
         "thumbnail_color": "from-sky-500 to-indigo-600",
-        "estimated_hours": 6,
+        "estimated_hours": 3,
         "order_index": 6,
         "lessons": [
             {
                 "slug": "feature-scaling-and-cv",
-                "title": "Bài 6.1: Chuẩn hóa Z-Score / Min-Max & K-Fold Cross-Validation",
+                "title": "Bài 6.1: Dữ liệu số: Chuẩn hóa Z-Score / Min-Max & K-Fold CV",
                 "duration_minutes": 20,
                 "order_index": 1,
                 "skill_domain": "preprocessing",
@@ -207,10 +214,40 @@ X_scaled = np.where(std == 0, 0.0, (X - mean) / np.where(std == 0, 1.0, std))
 print("Kết quả chuẩn hóa an toàn với cột hằng số:\\n", np.round(X_scaled, 3))""",
             },
             {
-                "slug": "time-series-ema-lags",
-                "title": "Bài 6.2: Phân tích Chuỗi thời gian: EMA & Đặc trưng Độ trễ (Lag)",
+                "slug": "categorical-data-and-embeddings",
+                "title": "Bài 6.2: Dữ liệu phân loại: One-Hot Encoding & Embedding",
                 "duration_minutes": 20,
                 "order_index": 2,
+                "skill_domain": "preprocessing",
+                "video_url": "https://www.youtube.com/watch?v=EFQp49IQx00",
+                "video_title": "[ML-CB] Chương 2.7 (Code): Biến đổi Đặc trưng (Feature Engineering) — Học AI Cùng Tài!",
+                "content_md": """### 1. Trực giác dễ hiểu (Vì sao không nên gán Thành phố = 1, 2, 3?)
+Dữ liệu bảng thực tế chứa rất nhiều cột chữ (dữ liệu phân loại — Categorical Data) như *Thành phố* (`Hà Nội`, `Đà Nẵng`, `TP.HCM`) hay *Loại hợp đồng*. Nếu gán số nguyên `Hà Nội = 1, Đà Nẵng = 2, TP.HCM = 3`, mô hình tuyến tính sẽ hiểu nhầm là `TP.HCM` lớn gấp 3 lần `Hà Nội` và `Hà Nội + Đà Nẵng = TP.HCM` — hoàn toàn vô nghĩa!
+
+### 2. Hai phương pháp mã hóa chuẩn theo Google MLCC
+- **One-Hot Encoding** (khi số nhãn nhỏ, vài chục nhãn): Tạo một vector nhị phân độ dài $V$ chỉ bật `1` tại đúng vị trí hạng mục tương ứng (`Hà Nội -> [1, 0, 0]`, `Đà Nẵng -> [0, 1, 0]`).
+- **Feature Hashing & Embedding** (khi số nhãn lên tới hàng triệu ID sản phẩm hoặc từ vựng): Thay vì vector One-Hot thưa dài hàng triệu số `0`, **Embedding** nén mỗi đối tượng thành vector số thực dày đặc kích thước nhỏ (vd $64$ chiều) sao cho các sản phẩm hoặc từ đồng nghĩa nằm gần nhau trong không gian!
+
+### 3. Feature Cross (Lai đặc trưng)
+Kết hợp 2 cột phân loại (ví dụ `[Vĩ độ đã chia ô] x [Kinh độ đã chia ô]`) giúp mô hình tuyến tính học được các vùng phi tuyến trên bản đồ một cách cực nhanh.
+
+### 4. Lỗi thường gặp với nhãn lạ trên tập Test (`Unseen Categories`)
+Tập Test ngoài đời có thể xuất hiện một thành phố chưa từng có trong tập Train. Khi dùng Scikit-learn, hãy đặt `OneHotEncoder(handle_unknown="ignore")` để không bị sập pipeline.""",
+                "code_example": """import pandas as pd
+
+df = pd.DataFrame({
+    "city": ["Ha Noi", "Da Nang", "TP HCM", "Ha Noi"],
+    "price": [4.2, 3.1, 5.5, 4.0],
+})
+encoded = pd.get_dummies(df, columns=["city"], dtype=int)
+print("Sau khi One-Hot Encoding:")
+print(encoded)""",
+            },
+            {
+                "slug": "time-series-ema-lags",
+                "title": "Bài 6.3: Chuỗi thời gian: Trung bình trượt EMA & Đặc trưng Độ trễ",
+                "duration_minutes": 20,
+                "order_index": 3,
                 "skill_domain": "preprocessing",
                 "video_url": "https://www.youtube.com/watch?v=Q3id37jFCKY",
                 "video_title": "[ML-CB] Chương 2.6.2 (Code): Cài đặt Gradient Descent & Momentum (EMA) — Học AI Cùng Tài!",
@@ -235,9 +272,9 @@ print("EMA (alpha=0.5):", np.round(ema, 2))""",
             },
             {
                 "slug": "mlops-data-drift-psi",
-                "title": "Bài 6.3: Giám sát Mô hình Production: Data Drift (PSI) & ROC-AUC",
-                "duration_minutes": 25,
-                "order_index": 3,
+                "title": "Bài 6.4: Giám sát Mô hình Production: Data Drift (PSI) & ROC-AUC",
+                "duration_minutes": 20,
+                "order_index": 4,
                 "skill_domain": "evaluation",
                 "video_url": "https://www.youtube.com/watch?v=xlMHDZfPrSA",
                 "video_title": "[ML-CB] Chương 2.10 (Code): Linear Regression, Ridge và Lasso với Scikit-learn — Học AI Cùng Tài!",
@@ -259,14 +296,44 @@ actual = np.array([0.05, 0.15, 0.4, 0.4])
 psi = np.sum((actual - expected) * np.log(actual / expected))
 print(f"PSI = {psi:.4f} ->", "Cảnh báo Drift!" if psi >= 0.25 else "Ổn định")""",
             },
+            {
+                "slug": "ml-fairness-and-bias",
+                "title": "Bài 6.5: Tính công bằng & Thiên vị trong Học máy (ML Fairness)",
+                "duration_minutes": 20,
+                "order_index": 5,
+                "skill_domain": "evaluation",
+                "video_url": "https://www.youtube.com/watch?v=xzR1CCKWNiQ",
+                "video_title": "[ML-CB] Chương 5.3: Tổng kết & Gợi ý Lộ trình Học máy Thực tế — Học AI Cùng Tài!",
+                "content_md": """### 1. Trực giác dễ hiểu (Khi Accuracy tổng thể đẹp nhưng bất công với nhóm thiểu số)
+Một hệ thống AI xét duyệt hồ sơ vay vốn hoặc chẩn đoán bệnh có thể đạt **94% Accuracy chung**, nhưng lại đạt **98% trên nhóm A** và chỉ **62% trên nhóm B** nếu nhóm B có ít dữ liệu lịch sử hơn. Theo Google ML Crash Course, kiểm tra tính công bằng (**ML Fairness**) là bước bắt buộc trước khi đưa mô hình ra thực tế.
+
+### 2. Các nguồn gây thiên vị phổ biến & Ngộ nhận hay gặp
+- **Thiên vị chọn mẫu (Selection Bias)** & **Thiên vị báo cáo (Reporting Bias)**: Dữ liệu thu thập không đại diện đều cho toàn dân số.
+- **Ngộ nhận "Chỉ cần xóa cột Giới tính/Khu vực là công bằng"**: Sai! Các cột khác (như mã bưu điện, thu nhập, trường học) đóng vai trò **biến đại diện (Proxy)** ngầm khôi phục lại thuộc tính nhạy cảm đó.
+
+### 3. Đo lường & Kiểm toán theo phân nhóm (Subgroup Auditing)
+- **Equal Opportunity**: Tỷ lệ bắt trúng đúng ($\\text{TPR} = \\frac{TP}{TP + FN}$) phải xấp xỉ đồng đều giữa các nhóm khác nhau.
+- **Cách kiểm tra thực tế**: Luôn tách bảng đánh giá Confusion Matrix theo từng phân nhóm trước khi deploy và điều chỉnh ngưỡng dự đoán hoặc bổ sung dữ liệu cân bằng nếu thấy chênh lệch lớn.""",
+                "code_example": """import numpy as np
+
+# Kiểm toán công bằng (Equal Opportunity / TPR) giữa 2 nhóm khách hàng
+y_true = np.array([1, 1, 1, 0, 1, 1, 1, 0])
+y_pred = np.array([1, 1, 1, 0, 1, 0, 0, 0])
+group  = np.array(["A", "A", "A", "A", "B", "B", "B", "B"])
+
+for g in ["A", "B"]:
+    mask = (group == g) & (y_true == 1)
+    tpr = np.mean(y_pred[mask] == 1)
+    print(f"Nhóm {g} - True Positive Rate (Recall): {tpr*100:.1f}%")""",
+            },
         ],
         "quiz": {
-            "title": "Kiểm tra Khóa 6: Tiền xử lý, Chuỗi thời gian & MLOps",
+            "title": "Kiểm tra Khóa 6: Dữ liệu, Chuỗi thời gian, MLOps & AI Công bằng",
             "skill_domain": "preprocessing",
             "questions": [
                 {
                     "id": "q1",
-                    "question": "Khi chuẩn hóa Z-Score một cột mà tất cả phần tử đều giống hệt nhau (std = 0), cách xử lý đúng là gì?",
+                    "question": "(Bài 6.1) Khi chuẩn hóa Z-Score một cột mà tất cả phần tử đều giống hệt nhau (std = 0), cách xử lý đúng là gì?",
                     "options": [
                         "Để nguyên giá trị NaN",
                         "Xóa toàn bộ hàng dữ liệu",
@@ -278,7 +345,19 @@ print(f"PSI = {psi:.4f} ->", "Cảnh báo Drift!" if psi >= 0.25 else "Ổn đ�
                 },
                 {
                     "id": "q2",
-                    "question": "Trong công thức EMA: S_t = alpha * x_t + (1 - alpha) * S_{t-1}, khi alpha càng gần 1 thì đường EMA phản ứng như thế nào?",
+                    "question": "(Bài 6.2) Vì sao không nên mã hóa tên 3 thành phố thành 1, 2, 3 khi đưa vào Hồi quy Tuyến tính?",
+                    "options": [
+                        "Vì mô hình sẽ hiểu nhầm có quan hệ thứ tự và khoảng cách toán học (TP.HCM gấp 3 Hà Nội)",
+                        "Vì NumPy không tính được số nguyên",
+                        "Vì One-Hot Encoding tốn ít bộ nhớ hơn khi có 1 triệu ID",
+                        "Vì Scikit-learn chỉ chấp nhận chữ cái viết thường",
+                    ],
+                    "correct_index": 0,
+                    "explanation": "Các nhãn danh nghĩa không có thứ tự số học; nên dùng One-Hot Encoding (ít nhãn) hoặc Embedding (nhiều nhãn).",
+                },
+                {
+                    "id": "q3",
+                    "question": "(Bài 6.3) Trong công thức EMA S_t = alpha * x_t + (1 - alpha) * S_{t-1}, khi alpha càng gần 1 thì đường EMA phản ứng như thế nào?",
                     "options": [
                         "Bám sát nhanh hơn theo biến động mới nhất của x_t",
                         "Trở nên phẳng lì, bỏ qua giá trị mới",
@@ -289,8 +368,8 @@ print(f"PSI = {psi:.4f} ->", "Cảnh báo Drift!" if psi >= 0.25 else "Ổn đ�
                     "explanation": "alpha lớn đặt trọng số cao cho quan sát mới x_t nên bám sát tín hiệu tức thời hơn.",
                 },
                 {
-                    "id": "q3",
-                    "question": "Theo quy ước MLOps phổ biến, ngưỡng PSI >= 0.25 báo hiệu điều gì?",
+                    "id": "q4",
+                    "question": "(Bài 6.4) Theo quy ước MLOps phổ biến, ngưỡng PSI >= 0.25 báo hiệu điều gì?",
                     "options": [
                         "Dữ liệu hoàn toàn ổn định, không có thay đổi",
                         "Có sự dịch chuyển phân phối (Data Drift) nghiêm trọng, nên kích hoạt tái huấn luyện",
@@ -298,7 +377,19 @@ print(f"PSI = {psi:.4f} ->", "Cảnh báo Drift!" if psi >= 0.25 else "Ổn đ�
                         "Thiếu nhãn y_true",
                     ],
                     "correct_index": 1,
-                    "explanation": "PSI >= 0.25 (hoặc >= 0.2) chỉ ra phân phối thực tế đã sai khác đáng kể so với tập huấn luyện.",
+                    "explanation": "PSI >= 0.25 chỉ ra phân phối thực tế đã sai khác đáng kể so với tập huấn luyện.",
+                },
+                {
+                    "id": "q5",
+                    "question": "(Bài 6.5) Vì sao chỉ xóa cột nhạy cảm (ví dụ giới tính hoặc mã vùng) vẫn chưa chắc đảm bảo mô hình AI công bằng?",
+                    "options": [
+                        "Vì các cột đặc trưng khác có thể đóng vai trò biến đại diện (proxy) phản ánh lại thông tin nhạy cảm đó",
+                        "Vì Python sẽ tự động khôi phục lại cột đã xóa",
+                        "Vì xóa cột luôn làm Accuracy đạt 100%",
+                        "Vì Data Drift chỉ xảy ra khi giữ nguyên toàn bộ cột",
+                    ],
+                    "correct_index": 0,
+                    "explanation": "Mô hình vẫn cần được kiểm toán chỉ số hiệu năng (TPR/FPR) trên từng phân nhóm dữ liệu.",
                 },
             ],
         },
