@@ -264,7 +264,7 @@ def seed_database(db: Session) -> None:
     courses_data = [
         {
             "slug": "math-and-optimization-ml",
-            "title": "Chương 0–2: Nhập môn ML, Toán NumPy & Gradient Descent",
+            "title": "Khóa 1: Nhập môn Học máy, Toán NumPy & Tối ưu hóa",
             "description": "Lộ trình từ con số 0 theo chuẩn ML Cơ bản: hiểu bản chất Học máy, làm chủ ma trận NumPy, trực giác Gradient Descent và hàm Softmax ổn định số học.",
             "level": "beginner",
             "category": "Toán & Tối ưu",
@@ -275,7 +275,7 @@ def seed_database(db: Session) -> None:
             "lessons": [
                 {
                     "slug": "ml-zero-to-hero-roadmap",
-                    "title": "Chương 0: Machine Learning là gì & Lộ trình học từ con số 0",
+                    "title": "Bài 1.1: Machine Learning là gì & Lộ trình học từ con số 0",
                     "duration_minutes": 20,
                     "order_index": 1,
                     "skill_domain": "linear_algebra",
@@ -314,7 +314,7 @@ for w in [0.03, 0.04, 0.05]:
                 },
                 {
                     "slug": "vector-matrix-broadcasting",
-                    "title": "Vector, Ma trận & Broadcasting trong NumPy",
+                    "title": "Bài 1.2: Vector, Ma trận & Broadcasting trong NumPy",
                     "duration_minutes": 20,
                     "order_index": 2,
                     "skill_domain": "linear_algebra",
@@ -350,12 +350,12 @@ print(np.round(X_norm, 3))""",
                 },
                 {
                     "slug": "gradient-descent-intuition",
-                    "title": "Chương 2.6: Đạo hàm & Thuật toán Gradient Descent",
+                    "title": "Bài 1.3: Đạo hàm & Thuật toán Gradient Descent",
                     "duration_minutes": 25,
                     "order_index": 3,
                     "skill_domain": "optimization",
                     "video_url": "/api/videos/tensorlab_gradient_descent.mp4",
-                    "video_title": "Video bài giảng TensorLab: Trực quan hóa Gradient Descent & Learning Rate (Theo lộ trình Chương 2.6)",
+                    "video_title": "Video bài giảng TensorLab (Bài 1.3): Trực quan hóa Gradient Descent & Learning Rate",
                     "content_md": """### 1. Trực giác dễ hiểu (Đi xuống núi trong sương mù)
 Hãy xem video minh họa TensorLab ở trên! Tưởng tượng bạn bị bịt mắt đứng trên sườn đồi và muốn đi xuống đáy thung lũng thấp nhất. Bạn không nhìn thấy toàn bản đồ, nhưng có thể **cảm nhận độ dốc dưới chân** và bước một bước **ngược hướng dốc lên**. Lặp lại quá trình đó, bạn sẽ tiến dần về đáy.
 
@@ -388,7 +388,7 @@ for step in range(10):
                 },
                 {
                     "slug": "softmax-and-numerical-stability",
-                    "title": "Hàm Softmax & Ổn định Số học (Numerical Stability)",
+                    "title": "Bài 1.4: Hàm Softmax & Ổn định Số học",
                     "duration_minutes": 25,
                     "order_index": 4,
                     "skill_domain": "linear_algebra",
@@ -417,7 +417,7 @@ print("Xác suất:", np.round(probs, 4), "Tổng:", probs.sum())""",
                 },
             ],
             "quiz": {
-                "title": "Kiểm tra: Nhập môn ML, Toán học & Gradient Descent",
+                "title": "Kiểm tra Khóa 1: Nhập môn ML, Toán học & Gradient Descent",
                 "skill_domain": "linear_algebra",
                 "questions": [
                     {
@@ -456,7 +456,7 @@ print("Xác suất:", np.round(probs, 4), "Tổng:", probs.sum())""",
         },
         {
             "slug": "supervised-ml-and-evaluation",
-            "title": "Chương 2–3: Hồi quy Tuyến tính, Logistic & Đánh giá Mô hình",
+            "title": "Khóa 2: Học máy Có giám sát & Đánh giá Mô hình",
             "description": "Đi sâu vào Hồi quy Tuyến tính (Nghiệm đóng), xử lý Overfitting với Ridge/Lasso, phân loại bằng Logistic Regression và chống Data Leakage trên dữ liệu thực tế.",
             "level": "intermediate",
             "category": "Học máy Có giám sát",
@@ -467,12 +467,12 @@ print("Xác suất:", np.round(probs, 4), "Tổng:", probs.sum())""",
             "lessons": [
                 {
                     "slug": "linear-regression-normal-equation",
-                    "title": "Chương 2.1 & 2.8: Hồi quy Tuyến tính & Nghiệm đóng (Closed-Form)",
+                    "title": "Bài 2.1: Hồi quy Tuyến tính & Nghiệm đóng (Closed-Form)",
                     "duration_minutes": 25,
                     "order_index": 1,
                     "skill_domain": "supervised_ml",
                     "video_url": "/api/videos/tensorlab_linear_regression.mp4",
-                    "video_title": "Video bài giảng TensorLab: Hồi quy Tuyến tính, MSE & Nghiệm đóng Closed-Form (Theo lộ trình Chương 2.1 & 2.8)",
+                    "video_title": "Video bài giảng TensorLab (Bài 2.1): Hồi quy Tuyến tính, MSE & Nghiệm đóng Closed-Form",
                     "content_md": """### 1. Trực giác dễ hiểu (Vẽ đường thẳng đại diện xu hướng)
 Hãy xem video minh họa TensorLab ở trên! Khi bạn chấm lên biểu đồ các căn nhà (trục ngang là diện tích $m^2$, trục dọc là giá bán), Hồi quy Tuyến tính tìm một đường thẳng đi xuyên qua giữa đám mây điểm sao cho **tổng bình phương khoảng cách thẳng đứng** từ các điểm tới đường thẳng là nhỏ nhất.
 
@@ -500,7 +500,7 @@ print("Hệ số [bias, area_m2, bedrooms]:", np.round(theta, 4))""",
                 },
                 {
                     "slug": "overfitting-regularization-ridge",
-                    "title": "Chương 2.9–2.10: Underfitting, Overfitting & Ridge / Lasso",
+                    "title": "Bài 2.2: Underfitting, Overfitting & Regularization (Ridge / Lasso)",
                     "duration_minutes": 25,
                     "order_index": 2,
                     "skill_domain": "supervised_ml",
@@ -536,7 +536,7 @@ print("Lasso coef:", np.round(lasso.coef_, 3))""",
                 },
                 {
                     "slug": "logistic-regression-classification",
-                    "title": "Chương 3.1: Hồi quy Logistic & Hàm mất mát Cross-Entropy",
+                    "title": "Bài 2.3: Hồi quy Logistic & Hàm mất mát Cross-Entropy",
                     "duration_minutes": 30,
                     "order_index": 3,
                     "skill_domain": "supervised_ml",
@@ -571,7 +571,7 @@ for zi, si in zip(z, sig):
                 },
                 {
                     "slug": "data-pipeline-and-evaluation-metrics",
-                    "title": "Xử lý Dữ liệu, Confusion Matrix & F1-Score",
+                    "title": "Bài 2.4: Pipeline Học máy, Confusion Matrix & F1-Score",
                     "duration_minutes": 25,
                     "order_index": 4,
                     "skill_domain": "evaluation",
@@ -600,7 +600,7 @@ print(classification_report(y_true, y_pred, digits=3))""",
                 },
             ],
             "quiz": {
-                "title": "Kiểm tra: Học máy Có giám sát & Đánh giá",
+                "title": "Kiểm tra Khóa 2: Học máy Có giám sát & Đánh giá",
                 "skill_domain": "supervised_ml",
                 "questions": [
                     {
@@ -639,7 +639,7 @@ print(classification_report(y_true, y_pred, digits=3))""",
         },
         {
             "slug": "unsupervised-learning-discovery",
-            "title": "Học không giám sát & Khai phá Dữ liệu",
+            "title": "Khóa 3: Học không giám sát & Khai phá Dữ liệu",
             "description": "Phân biệt Học có giám sát với Không giám sát, cài đặt phân cụm K-Means, nén chiều dữ liệu PCA và đánh giá chất lượng cụm bằng Elbow & Silhouette.",
             "level": "intermediate",
             "category": "Học không giám sát",
@@ -650,7 +650,7 @@ print(classification_report(y_true, y_pred, digits=3))""",
             "lessons": [
                 {
                     "slug": "kmeans-clustering-intuition",
-                    "title": "Thuật toán Phân cụm K-Means từ đầu",
+                    "title": "Bài 3.1: Phân biệt Supervised vs Unsupervised & Phân cụm K-Means",
                     "duration_minutes": 25,
                     "order_index": 1,
                     "skill_domain": "unsupervised_ml",
@@ -679,7 +679,7 @@ print(df.describe().round(2))""",
                 },
                 {
                     "slug": "pca-eigen-decomposition",
-                    "title": "Giảm chiều dữ liệu với PCA & Ma trận Hiệp phương sai",
+                    "title": "Bài 3.2: Giảm chiều dữ liệu với PCA & Ma trận Hiệp phương sai",
                     "duration_minutes": 30,
                     "order_index": 2,
                     "skill_domain": "unsupervised_ml",
@@ -711,7 +711,7 @@ print("Tỷ lệ phương sai giữ lại:", np.round(eigvals / eigvals.sum(), 3
                 },
                 {
                     "slug": "evaluating-unsupervised-models",
-                    "title": "Chọn số cụm K tối ưu & Vector hóa tính khoảng cách",
+                    "title": "Bài 3.3: Chọn số cụm K tối ưu (Elbow, Silhouette) & Vector hóa",
                     "duration_minutes": 20,
                     "order_index": 3,
                     "skill_domain": "unsupervised_ml",
@@ -739,7 +739,7 @@ print("Nhãn cụm gần nhất:", np.argmin(dists, axis=1))""",
                 },
             ],
             "quiz": {
-                "title": "Kiểm tra: Học không giám sát",
+                "title": "Kiểm tra Khóa 3: Học không giám sát",
                 "skill_domain": "unsupervised_ml",
                 "questions": [
                     {
@@ -771,7 +771,7 @@ print("Nhãn cụm gần nhất:", np.argmin(dists, axis=1))""",
         },
         {
             "slug": "neural-networks-and-transformers",
-            "title": "Chương 5 & Deep Learning: Từ Mạng Nơ-ron đến Transformer",
+            "title": "Khóa 4: Mạng Nơ-ron Sâu & Kiến trúc Transformer",
             "description": "Đi từ Mạng Nơ-ron đa tầng (MLP), hàm kích hoạt ReLU và Lan truyền ngược (Backprop) đến cơ chế Attention và Skip Connection trong Transformer/ResNet.",
             "level": "advanced",
             "category": "Deep Learning",
@@ -782,7 +782,7 @@ print("Nhãn cụm gần nhất:", np.argmin(dists, axis=1))""",
             "lessons": [
                 {
                     "slug": "activation-relu-and-backprop",
-                    "title": "Chương 5.1: Mạng Nơ-ron, ReLU & Lan truyền ngược",
+                    "title": "Bài 4.1: Mạng Nơ-ron Cơ bản, ReLU & Lan truyền ngược",
                     "duration_minutes": 25,
                     "order_index": 1,
                     "skill_domain": "deep_learning",
@@ -814,7 +814,7 @@ print("Backward dx:", dx)""",
                 },
                 {
                     "slug": "scaled-dot-product-attention",
-                    "title": "Chương 5.2 & Attention: Từ MLP đến Scaled Dot-Product Attention",
+                    "title": "Bài 4.2: Từ MLP đến Cơ chế Scaled Dot-Product Attention",
                     "duration_minutes": 35,
                     "order_index": 2,
                     "skill_domain": "deep_learning",
@@ -842,7 +842,7 @@ print("Causal Mask (0 = được nhìn, -1e9 = bị che):\\n", causal_mask)""",
                 },
                 {
                     "slug": "transformer-architecture-overview",
-                    "title": "Residual Connection, ResNet & Multi-Head Attention",
+                    "title": "Bài 4.3: Residual Skip Connection, ResNet & Multi-Head Attention",
                     "duration_minutes": 25,
                     "order_index": 3,
                     "skill_domain": "deep_learning",
@@ -869,7 +869,7 @@ print("Shape gốc:", X.shape, "-> Multi-Head:", Xh.shape)""",
                 },
             ],
             "quiz": {
-                "title": "Kiểm tra: Deep Learning & Transformer",
+                "title": "Kiểm tra Khóa 4: Mạng Nơ-ron & Transformer",
                 "skill_domain": "deep_learning",
                 "questions": [
                     {
@@ -956,7 +956,9 @@ print("Shape gốc:", X.shape, "-> Multi-Head:", Xh.shape)""",
                     changed_l = True
                 if l_data.get("video_url") and lesson.video_url != l_data["video_url"]:
                     lesson.video_url = l_data["video_url"]
-                    lesson.video_title = l_data.get("video_title", "")
+                    changed_l = True
+                if l_data.get("video_title") and lesson.video_title != l_data["video_title"]:
+                    lesson.video_title = l_data["video_title"]
                     changed_l = True
                 if len(l_data["content_md"]) > len(lesson.content_md or ""):
                     lesson.content_md = l_data["content_md"]
@@ -969,8 +971,8 @@ print("Shape gốc:", X.shape, "-> Multi-Head:", Xh.shape)""",
             lesson_objs[lesson.slug] = lesson
 
         q_data = c_data["quiz"]
-        quiz = db.query(Quiz).filter(Quiz.course_id == course.id, Quiz.title == q_data["title"]).first()
-        if not quiz:
+        existing_quizzes = db.query(Quiz).filter(Quiz.course_id == course.id).order_by(Quiz.id).all()
+        if not existing_quizzes:
             quiz = Quiz(
                 course_id=course.id,
                 title=q_data["title"],
@@ -980,6 +982,18 @@ print("Shape gốc:", X.shape, "-> Multi-Head:", Xh.shape)""",
             db.add(quiz)
             db.commit()
             db.refresh(quiz)
+        else:
+            quiz = existing_quizzes[0]
+            if quiz.title != q_data["title"]:
+                quiz.title = q_data["title"]
+                db.commit()
+            for extra_q in existing_quizzes[1:]:
+                if extra_q.title in {
+                    "Kiểm tra: Nhập môn ML, Toán học & Gradient Descent",
+                    "Kiểm tra: Toán học & Tối ưu hóa",
+                } and not db.query(QuizAttempt).filter(QuizAttempt.quiz_id == extra_q.id).first():
+                    db.delete(extra_q)
+                    db.commit()
         quiz_objs[course.slug] = quiz
 
     # ---------------- 10 CODING PROBLEMS ----------------

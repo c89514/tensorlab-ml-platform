@@ -3,7 +3,7 @@
 EXTRA_COURSES_DATA = [
     {
         "slug": "nlp-cv-recsys-from-scratch",
-        "title": "Thị giác Máy tính (Paper → Code), NLP & Hệ Gợi ý",
+        "title": "Khóa 5: Thị giác Máy tính, NLP & Hệ Gợi ý Thực chiến",
         "description": "Đi từ các kiến trúc CNN kinh điển (LeNet-5, ResNet, Faster R-CNN / IoU) đến biểu diễn văn bản TF-IDF, BLEU Score và Hệ gợi ý tìm kiếm vector tương đồng.",
         "level": "intermediate",
         "category": "NLP, CV & RecSys",
@@ -14,7 +14,7 @@ EXTRA_COURSES_DATA = [
         "lessons": [
             {
                 "slug": "cnn-lenet-to-resnet-vision",
-                "title": "CV Bài 1–4: Từ LeNet-5, AlexNet đến Mạng Tích chập CNN",
+                "title": "Bài 5.1: Từ LeNet-5, AlexNet đến Mạng Tích chập CNN",
                 "duration_minutes": 25,
                 "order_index": 1,
                 "skill_domain": "nlp_cv",
@@ -49,7 +49,7 @@ print("Feature map phát hiện biên dọc:\\n", out)""",
             },
             {
                 "slug": "cv-iou-and-patch-vision",
-                "title": "Thị giác Máy tính: IoU Bounding Box & Vision Transformer Patching",
+                "title": "Bài 5.2: Object Detection (Faster R-CNN, IoU) & ViT Patching",
                 "duration_minutes": 25,
                 "order_index": 2,
                 "skill_domain": "nlp_cv",
@@ -83,7 +83,7 @@ print(f"Giao = {inter}, IoU = {iou:.4f}")""",
             },
             {
                 "slug": "tfidf-and-bleu-nlp",
-                "title": "Biểu diễn văn bản TF-IDF & Đánh giá BLEU Score",
+                "title": "Bài 5.3: Biểu diễn văn bản TF-IDF & Đánh giá BLEU Score",
                 "duration_minutes": 25,
                 "order_index": 3,
                 "skill_domain": "nlp_cv",
@@ -108,7 +108,7 @@ print("Từ vựng:", vocab)""",
             },
             {
                 "slug": "collaborative-filtering-recsys",
-                "title": "Hệ Gợi ý: Lọc cộng tác & Tìm kiếm Vector Tương đồng",
+                "title": "Bài 5.4: Lọc cộng tác & Tìm kiếm Vector Tương đồng",
                 "duration_minutes": 25,
                 "order_index": 4,
                 "skill_domain": "nlp_cv",
@@ -133,7 +133,7 @@ for u in range(len(R)):
             },
         ],
         "quiz": {
-            "title": "Kiểm tra: NLP, Thị giác Máy tính & Hệ Gợi ý",
+            "title": "Kiểm tra Khóa 5: Thị giác Máy tính, NLP & Hệ Gợi ý",
             "skill_domain": "nlp_cv",
             "questions": [
                 {
@@ -172,7 +172,7 @@ for u in range(len(R)):
     },
     {
         "slug": "preprocessing-timeseries-mlops",
-        "title": "Tiền xử lý Dữ liệu, Chuỗi thời gian & MLOps Thực chiến",
+        "title": "Khóa 6: Tiền xử lý Dữ liệu, Chuỗi thời gian & MLOps",
         "description": "Chuẩn hóa dữ liệu chuẩn quy trình ML, kiểm định K-Fold Cross-Validation, phân tích chuỗi thời gian EMA/Lag và giám sát Data Drift trong vận hành thực tế.",
         "level": "intermediate",
         "category": "Tiền xử lý & MLOps",
@@ -183,7 +183,7 @@ for u in range(len(R)):
         "lessons": [
             {
                 "slug": "feature-scaling-and-cv",
-                "title": "Chuẩn hóa Z-Score/Min-Max & K-Fold Cross-Validation",
+                "title": "Bài 6.1: Chuẩn hóa Z-Score / Min-Max & K-Fold Cross-Validation",
                 "duration_minutes": 20,
                 "order_index": 1,
                 "skill_domain": "preprocessing",
@@ -208,7 +208,7 @@ print("Kết quả chuẩn hóa an toàn với cột hằng số:\\n", np.round(
             },
             {
                 "slug": "time-series-ema-lags",
-                "title": "Chuỗi thời gian: Trung bình trượt EMA & Lag Features",
+                "title": "Bài 6.2: Phân tích Chuỗi thời gian: EMA & Đặc trưng Độ trễ (Lag)",
                 "duration_minutes": 20,
                 "order_index": 2,
                 "skill_domain": "preprocessing",
@@ -235,7 +235,7 @@ print("EMA (alpha=0.5):", np.round(ema, 2))""",
             },
             {
                 "slug": "mlops-data-drift-psi",
-                "title": "MLOps Production: Phát hiện Data Drift bằng PSI & ROC-AUC",
+                "title": "Bài 6.3: Giám sát Mô hình Production: Data Drift (PSI) & ROC-AUC",
                 "duration_minutes": 25,
                 "order_index": 3,
                 "skill_domain": "evaluation",
@@ -261,7 +261,7 @@ print(f"PSI = {psi:.4f} ->", "Cảnh báo Drift!" if psi >= 0.25 else "Ổn đ�
             },
         ],
         "quiz": {
-            "title": "Kiểm tra: Tiền xử lý, Chuỗi thời gian & MLOps",
+            "title": "Kiểm tra Khóa 6: Tiền xử lý, Chuỗi thời gian & MLOps",
             "skill_domain": "preprocessing",
             "questions": [
                 {

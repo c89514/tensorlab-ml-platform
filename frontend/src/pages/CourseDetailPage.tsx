@@ -215,7 +215,7 @@ export function CourseDetailPage() {
                     )}
                     <div className="flex-1">
                       <div className="font-semibold leading-snug">
-                        {idx + 1}. {les.title}
+                        {/^(Bài|Chương|Phần)\s/i.test(les.title) ? les.title : `${idx + 1}. ${les.title}`}
                       </div>
                       <div className="text-[12px] text-slate-500 mt-0.5 tabular-nums flex items-center gap-2">
                         <span>{les.duration_minutes} phút</span>
