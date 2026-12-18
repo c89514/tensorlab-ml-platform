@@ -8,6 +8,8 @@ DB_PATH = Path(_env_db_path).resolve() if _env_db_path else (BASE_DIR / "tensorl
 DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 DATASETS_DIR = BASE_DIR / "datasets"
 DATASETS_DIR.mkdir(parents=True, exist_ok=True)
+VIDEOS_DIR = BASE_DIR / "videos"
+VIDEOS_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def _load_or_create_secret_key() -> str:
@@ -32,3 +34,4 @@ SANDBOX_MEMORY_LIMIT_MB = 768
 SANDBOX_MAX_OUTPUT_CHARS = 20000
 SANDBOX_MAX_CONCURRENT = 4
 MAX_CSV_UPLOAD_BYTES = 5 * 1024 * 1024
+MAX_VIDEO_UPLOAD_BYTES = 50 * 1024 * 1024

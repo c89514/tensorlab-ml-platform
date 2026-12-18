@@ -78,6 +78,8 @@ class LessonCreate(BaseModel):
     title: str
     content_md: str
     code_example: str = ""
+    video_url: str = ""
+    video_title: str = ""
     duration_minutes: int = 20
     order_index: int = 1
     skill_domain: str = "linear_algebra"
@@ -87,6 +89,8 @@ class LessonUpdate(BaseModel):
     title: Optional[str] = None
     content_md: Optional[str] = None
     code_example: Optional[str] = None
+    video_url: Optional[str] = None
+    video_title: Optional[str] = None
     duration_minutes: Optional[int] = None
     order_index: Optional[int] = None
     skill_domain: Optional[str] = None

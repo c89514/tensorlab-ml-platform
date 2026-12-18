@@ -264,96 +264,160 @@ def seed_database(db: Session) -> None:
     courses_data = [
         {
             "slug": "math-and-optimization-ml",
-            "title": "Nền tảng Toán học & Tối ưu hóa cho Học máy",
-            "description": "Xây dựng trực giác vững chắc về đại số tuyến tính, hàm Softmax ổn định số, đạo hàm riêng và thuật toán Gradient Descent bằng NumPy từ con số 0.",
+            "title": "Chương 0–2: Nhập môn ML, Toán NumPy & Gradient Descent",
+            "description": "Lộ trình từ con số 0 theo chuẩn ML Cơ bản: hiểu bản chất Học máy, làm chủ ma trận NumPy, trực giác Gradient Descent và hàm Softmax ổn định số học.",
             "level": "beginner",
             "category": "Toán & Tối ưu",
             "skill_domain": "linear_algebra",
             "thumbnail_color": "from-cyan-500 to-blue-600",
-            "estimated_hours": 5,
+            "estimated_hours": 6,
             "order_index": 1,
             "lessons": [
+                {
+                    "slug": "ml-zero-to-hero-roadmap",
+                    "title": "Chương 0: Machine Learning là gì & Lộ trình học từ con số 0",
+                    "duration_minutes": 20,
+                    "order_index": 1,
+                    "skill_domain": "linear_algebra",
+                    "video_url": "https://www.youtube.com/watch?v=jwPd0QEz7lM",
+                    "video_title": "[ML-CB] Chương 0: Machine Learning là gì? Lộ trình từ con số 0 — Học AI Cùng Tài!",
+                    "content_md": """### 1. Trực giác dễ hiểu (Ví dụ đời thường)
+Trong lập trình truyền thống, bạn phải viết tay từng câu lệnh `if ... else ...` để máy làm theo. Nhưng với bài toán **nhận diện chữ viết tay** hay **định giá nhà**, có hàng nghìn yếu tố phức tạp không thể liệt kê hết bằng quy tắc cứng.
+
+**Machine Learning (Học máy)** đảo ngược cách làm: thay vì viết luật, ta đưa cho máy tính **dữ liệu đầu vào ($X$)** kèm **đáp án đúng ($y$)** để máy tự tìm ra công thức quy luật $\\hat{y} = f(X)$.
+
+### 2. Công thức tổng quát của một bài toán Học máy
+Mọi mô hình Học máy đều xoay quanh 3 thành phần cốt lõi:
+- **Mô hình (Model)**: $f_\\theta(X)$ ánh xạ dữ liệu $X$ sang dự đoán $\\hat{y}$ dựa trên bộ tham số $\\theta$.
+- **Hàm mất mát (Loss Function)**: $\\mathcal{L}(\\theta)$ đo mức độ sai lệch giữa dự đoán $\\hat{y}$ và thực tế $y$.
+- **Thuật toán tối ưu (Optimizer)**: Điều chỉnh $\\theta$ sao cho $\\mathcal{L}(\\theta)$ nhỏ nhất có thể.
+
+### 3. Ví dụ cụ thể từng bước (Dự đoán giá nhà)
+Giả sử ta có $2$ căn nhà: căn $50\\text{ m}^2$ giá $2.5$ tỷ, căn $80\\text{ m}^2$ giá $4.0$ tỷ.
+1. **Biểu diễn dữ liệu**: $X = [50, 80]$, nhãn $y = [2.5, 4.0]$.
+2. **Giả thuyết ban đầu**: Thử đoán $\\hat{y} = 0.04 x$. Khi đó dự đoán là $[2.0, 3.2]$ (sai lệch $0.5$ và $0.8$ tỷ).
+3. **Học từ sai số**: Optimizer tăng hệ số từ $0.04$ lên $0.05$, khi đó $\\hat{y} = [2.5, 4.0]$ khớp hoàn toàn với thực tế!
+
+### 4. Lộ trình học trên TensorLab & Lưu ý cho người mới
+- **Bước 1**: Nắm vững NumPy (Vector, Ma trận) -> Hiểu Gradient Descent -> Thành thạo Hồi quy & Phân loại -> Tiến tới Mạng Nơ-ron.
+- **Mẹo thực hành**: Đừng học vẹt công thức. Mỗi bài giảng trên TensorLab đều có **Video minh họa**, **Code chạy ngay bên dưới** và **Bài tập lập trình** giúp bạn kiểm chứng ngay kết quả.""",
+                    "code_example": """import numpy as np
+
+# Ví dụ mô hình đơn giản nhất: đoán giá nhà y = w * dien_tich
+dien_tich = np.array([50.0, 80.0, 100.0])
+gia_that = np.array([2.5, 4.0, 5.0])
+
+for w in [0.03, 0.04, 0.05]:
+    du_doan = w * dien_tich
+    mse = np.mean((gia_that - du_doan) ** 2)
+    print(f"w = {w:.2f} -> dự đoán = {du_doan}, sai số MSE = {mse:.4f}")""",
+                },
                 {
                     "slug": "vector-matrix-broadcasting",
                     "title": "Vector, Ma trận & Broadcasting trong NumPy",
                     "duration_minutes": 20,
-                    "order_index": 1,
+                    "order_index": 2,
                     "skill_domain": "linear_algebra",
-                    "content_md": """### 1. Tại sao Học máy cần Vector hóa?
-Trong các mô hình học máy hiện đại, dữ liệu đầu vào thường được biểu diễn dưới dạng ma trận $X \\in \\mathbb{R}^{N \\times D}$, với $N$ là số mẫu và $D$ là số chiều đặc trưng. Thay vì dùng vòng lặp `for` chậm chạp trong Python, phép nhân ma trận và cơ chế **Broadcasting** giúp tính toán song song trên bộ nhớ liên tục.
+                    "video_url": "https://www.youtube.com/watch?v=hKjM5itONgE",
+                    "video_title": "[ML-CB] Chương 2.3 (Code): NumPy với Ma trận & Vector — Học AI Cùng Tài!",
+                    "content_md": """### 1. Trực giác dễ hiểu (Tại sao ML dùng Ma trận?)
+Hãy hình dung một bảng Excel lưu hồ sơ của $1{,}000$ căn nhà, mỗi căn có $5$ thông tin (diện tích, số phòng ngủ, khoảng cách...). Thay vì xử lý từng ô bằng vòng lặp `for` chậm chạp trong Python, **NumPy** đóng gói cả bảng đó thành một **ma trận** $X \\in \\mathbb{R}^{1000 \\times 5}$ và tính toán song song chỉ trong một dòng lệnh!
 
-### 2. Tích vô hướng & Phép chiếu tuyến tính
-Với vector trọng số $w \\in \\mathbb{R}^D$ và bias $b \\in \\mathbb{R}$, dự đoán tuyến tính cho toàn bộ tập dữ liệu là:
-$$\\hat{y} = Xw + b$$
+### 2. Phép chiếu tuyến tính & Chuẩn vector
+- **Dự đoán hàng loạt**: Với ma trận $X \\in \\mathbb{R}^{N \\times D}$, trọng số $w \\in \\mathbb{R}^D$ và bias $b \\in \\mathbb{R}$:
+  $$\\hat{y} = Xw + b$$
+  Ở đây $+ b$ tự động cộng vào mọi phần tử nhờ cơ chế **Broadcasting** (tự kéo giãn chiều kích thước `1` cho khớp mảng lớn).
+- **Chuẩn $L_2$ (Độ dài vector)**: $\\|x\\|_2 = \\sqrt{\\sum_{i=1}^D x_i^2}$.
+- **Khoảng cách Euclidean** giữa hai mẫu $u, v$: $d(u, v) = \\|u - v\\|_2$.
 
-### 3. Chuẩn vector & Khoảng cách
-- **Chuẩn $L_2$ (Euclidean)**: $\\|x\\|_2 = \\sqrt{\\sum_{i=1}^D x_i^2}$
-- **Khoảng cách Euclidean giữa hai mẫu**: $d(u, v) = \\|u - v\\|_2$
+### 3. Ví dụ tính tay với ma trận nhỏ
+Cho $X = \\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix}$ (shape `(2, 2)`) và trung bình từng cột $\\mu = \\begin{bmatrix} 2 & 3 \\end{bmatrix}$ (shape `(1, 2)`):
+- Nhờ **Broadcasting**, phép trừ $X - \\mu$ lấy từng hàng của $X$ trừ đi $\\mu$:
+  $$X - \\mu = \\begin{bmatrix} 1-2 & 2-3 \\\\ 3-2 & 4-3 \\end{bmatrix} = \\begin{bmatrix} -1 & -1 \\\\ 1 & 1 \\end{bmatrix}$$
 
-> **Mẹo thực chiến:** Luôn kiểm tra thuộc tính `.shape` và sử dụng `keepdims=True` khi thực hiện phép giảm chiều (`np.sum`, `np.max`, `np.mean`) để broadcasting không bị lệch trục.""",
+### 4. Lỗi thường gặp & Mẹo lập trình
+- **Lỗi lệch shape `(N,)` và `(N, 1)`**: Nếu tính `X.mean(axis=0)` mà quên `keepdims=True`, một số phép chia có thể trượt trục âm thầm mà không báo lỗi!
+- **Mẹo vàng**: Luôn in `arr.shape` khi debug và luôn truyền `axis=..., keepdims=True` vào `np.sum`, `np.mean`, `np.max`.""",
                     "code_example": """import numpy as np
 
 X = np.array([[1.0, 2.0], [3.0, 4.0], [5.0, 6.0]])
-# Chuẩn hóa Z-score theo từng cột (axis=0)
+# Chuẩn hóa Z-score theo từng cột (axis=0) với keepdims=True
 mean = np.mean(X, axis=0, keepdims=True)
 std = np.std(X, axis=0, keepdims=True)
 X_norm = (X - mean) / std
-print("Shape:", X_norm.shape)
+print("Shape gốc:", X.shape, "-> Shape mean:", mean.shape)
 print(np.round(X_norm, 3))""",
+                },
+                {
+                    "slug": "gradient-descent-intuition",
+                    "title": "Chương 2.6: Đạo hàm & Thuật toán Gradient Descent",
+                    "duration_minutes": 25,
+                    "order_index": 3,
+                    "skill_domain": "optimization",
+                    "video_url": "/api/videos/tensorlab_gradient_descent.mp4",
+                    "video_title": "Video bài giảng TensorLab: Trực quan hóa Gradient Descent & Learning Rate (Theo lộ trình Chương 2.6)",
+                    "content_md": """### 1. Trực giác dễ hiểu (Đi xuống núi trong sương mù)
+Hãy xem video minh họa TensorLab ở trên! Tưởng tượng bạn bị bịt mắt đứng trên sườn đồi và muốn đi xuống đáy thung lũng thấp nhất. Bạn không nhìn thấy toàn bản đồ, nhưng có thể **cảm nhận độ dốc dưới chân** và bước một bước **ngược hướng dốc lên**. Lặp lại quá trình đó, bạn sẽ tiến dần về đáy.
+
+Trong Học máy, "độ cao ngọn đồi" chính là **hàm mất mát** $\\mathcal{L}(\\theta)$, còn "độ dốc" chính là **đạo hàm** $\\nabla_\\theta \\mathcal{L}(\\theta)$.
+
+### 2. Công thức cập nhật & Ý nghĩa từng ký hiệu
+$$\\theta_{t+1} = \\theta_t - \\eta \\nabla_{\\theta} \\mathcal{L}(\\theta_t)$$
+- $\\theta_t$: Giá trị tham số hiện tại ở bước $t$.
+- $\\nabla_{\\theta} \\mathcal{L}(\\theta_t)$: Gradient (hướng dốc tăng nhanh nhất). Dấu trừ giúp ta đi **xuống dốc**.
+- $\\eta > 0$ (**Learning Rate / Tốc độ học**): Độ dài mỗi bước chân.
+
+### 3. Ví dụ tính tay từng bước
+Giả sử muốn tìm đáy của hàm $L(\\theta) = (\\theta - 3)^2$, ta biết đạo hàm $L'(\\theta) = 2(\\theta - 3)$. Xuất phát từ $\\theta_0 = -1.0$ với $\\eta = 0.25$:
+- **Bước 1**: Độ dốc $L'(-1) = 2(-1 - 3) = -8$. Cập nhật: $\\theta_1 = -1.0 - 0.25 \\times (-8) = 1.0$. (Loss giảm từ $16$ xuống $4$!)
+- **Bước 2**: Độ dốc $L'(1) = 2(1 - 3) = -4$. Cập nhật: $\\theta_2 = 1.0 - 0.25 \\times (-4) = 2.0$. (Loss giảm tiếp còn $1$!)
+
+### 4. Ảnh hưởng của Learning Rate $\\eta$ & Lỗi thường gặp
+- **$\\eta$ quá nhỏ** (vd `0.001`): Đi từng bước tí hon, mất hàng nghìn vòng lặp mới tới đích.
+- **$\\eta$ quá lớn** (vd `1.05`): Bước nhảy quá dài, vọt qua đáy thung lũng sang bờ đối diện và làm Loss nổ tung (`overflow` / `NaN`).
+- **Mẹo thực hành**: Luôn vẽ đồ thị Loss theo số bước lặp. Nếu thấy Loss tăng vọt, hãy giảm `lr` xuống 10 lần ngay.""",
+                    "code_example": """import numpy as np
+
+# Cực tiểu hóa f(x) = (x - 3)^2 -> f'(x) = 2(x - 3)
+x = -3.5
+lr = 0.25
+for step in range(10):
+    grad = 2.0 * (x - 3.0)
+    x = x - lr * grad
+    print(f"Bước {step+1:2d}: x = {x:.4f}, grad = {grad:+.4f}, f(x) = {(x-3)**2:.5f}")""",
                 },
                 {
                     "slug": "softmax-and-numerical-stability",
                     "title": "Hàm Softmax & Ổn định Số học (Numerical Stability)",
                     "duration_minutes": 25,
-                    "order_index": 2,
+                    "order_index": 4,
                     "skill_domain": "linear_algebra",
-                    "content_md": """### 1. Định nghĩa Softmax
-Hàm Softmax biến đổi vector logits $z = (z_1, \\dots, z_K)$ thành phân phối xác suất:
+                    "video_url": "https://www.youtube.com/watch?v=fXxkoNFY-lA",
+                    "video_title": "[ML-CB] Chương 4.1: Mô hình Softmax Regression — Học AI Cùng Tài!",
+                    "content_md": """### 1. Trực giác dễ hiểu (Biến điểm thô thành xác suất %)
+Khi mô hình phân loại $3$ con vật (Mèo, Chó, Chim) trả ra điểm thô (logits) là `[2.0, 1.0, 0.1]`, con người rất khó biết độ tự tin là bao nhiêu %. Hàm **Softmax** biến dãy số bất kỳ thành phân phối xác suất dương có tổng đúng bằng $100\\%$ (`[0.659, 0.242, 0.099]`).
+
+### 2. Công thức gốc & Vấn đề tràn số (Overflow)
 $$\\text{softmax}(z_i) = \\frac{e^{z_i}}{\\sum_{j=1}^{K} e^{z_j}}$$
+**Lỗi chết người**: Máy tính 64-bit chỉ biểu diễn được đến khoảng $e^{709}$. Nếu mạng nơ-ron sinh ra $z_i = 1000$, Python trả về `e^1000 = inf`, dẫn tới `inf / inf = NaN` và làm hỏng toàn bộ mô hình!
 
-### 2. Vấn đề tràn số (Overflow)
-Nếu $z_i = 1000$, giá trị $e^{1000}$ vượt quá giới hạn dấu phẩy động 64-bit (`inf`), dẫn đến `inf / inf = NaN`.
-
-### 3. Giải pháp Log-Sum-Exp Trick
+### 3. Giải pháp Log-Sum-Exp Trick & Ví dụ tính tay
 Ta trừ đi phần tử lớn nhất $c = \\max_j z_j$ trước khi lấy mũ:
 $$\\text{softmax}(z_i) = \\frac{e^{z_i - c}}{\\sum_{j=1}^{K} e^{z_j - c}}$$
-Giá trị lớn nhất trong số mũ lúc này là $0$ ($e^0 = 1$), đảm bảo **không bao giờ tràn số** mà kết quả toán học hoàn toàn giữ nguyên!""",
+**Ví dụ**: Với `z = [1000, 1001, 999]`, ta chọn $c = 1001$. Khi đó vector dịch chuyển là `z - c = [-1, 0, -2]`. Số mũ lớn nhất bây giờ là $e^0 = 1$, hoàn toàn an toàn mà tỷ lệ xác suất không hề thay đổi!
+
+### 4. Lỗi thường gặp khi code Softmax cho Batch 2D
+Khi `x` là ma trận shape `(N, K)` ($N$ mẫu cùng lúc), nhớ dùng `np.max(x, axis=-1, keepdims=True)` và `np.sum(..., axis=-1, keepdims=True)` để mỗi hàng tự chuẩn hóa thành tổng $1.0$ thay vì gộp cả ma trận.""",
                     "code_example": """import numpy as np
 
 logits = np.array([1000.0, 1001.0, 999.0])
-shifted = logits - np.max(logits)
-probs = np.exp(shifted) / np.sum(np.exp(shifted))
+shifted = logits - np.max(logits, axis=-1, keepdims=True)
+probs = np.exp(shifted) / np.sum(np.exp(shifted), axis=-1, keepdims=True)
 print("Xác suất:", np.round(probs, 4), "Tổng:", probs.sum())""",
-                },
-                {
-                    "slug": "gradient-descent-intuition",
-                    "title": "Đạo hàm & Thuật toán Gradient Descent",
-                    "duration_minutes": 25,
-                    "order_index": 3,
-                    "skill_domain": "optimization",
-                    "content_md": """### 1. Mục tiêu tối ưu hóa
-Huấn luyện mô hình ML thực chất là tìm tham số $\\theta$ cực tiểu hóa hàm mất mát $\\mathcal{L}(\\theta)$:
-$$\\theta^* = \\arg\\min_{\\theta} \\mathcal{L}(\\theta)$$
-
-### 2. Quy tắc cập nhật Gradient Descent
-Gradient $\\nabla_{\\theta} \\mathcal{L}(\\theta)$ chỉ hướng tăng nhanh nhất của hàm số. Vì vậy, để đi xuống đáy thung lũng, ta bước ngược hướng gradient với tốc độ học (learning rate) $\\eta > 0$:
-$$\\theta_{t+1} = \\theta_t - \\eta \\nabla_{\\theta} \\mathcal{L}(\\theta_t)$$
-
-### 3. Ảnh hưởng của Learning Rate $\\eta$
-- $\\eta$ quá nhỏ: Hội tụ rất chậm.
-- $\\eta$ quá lớn: Bước nhảy vọt qua điểm cực tiểu, làm loss dao động hoặc phân kỳ.""",
-                    "code_example": """import numpy as np
-
-# Cực tiểu hóa f(x) = (x - 3)^2 -> f'(x) = 2(x - 3)
-x = -4.0
-lr = 0.2
-for step in range(10):
-    x = x - lr * (2 * (x - 3))
-    print(f"Bước {step+1}: x = {x:.4f}, f(x) = {(x-3)**2:.5f}")""",
                 },
             ],
             "quiz": {
-                "title": "Kiểm tra: Toán học & Tối ưu hóa",
+                "title": "Kiểm tra: Nhập môn ML, Toán học & Gradient Descent",
                 "skill_domain": "linear_algebra",
                 "questions": [
                     {
@@ -392,8 +456,8 @@ for step in range(10):
         },
         {
             "slug": "supervised-ml-and-evaluation",
-            "title": "Học máy Có giám sát & Quy trình Đánh giá Mô hình",
-            "description": "Làm chủ Hồi quy Tuyến tính, Hồi quy Logistic, K-Nearest Neighbors và quy trình chuẩn hóa dữ liệu, tránh rò rỉ dữ liệu (Data Leakage) trên các tập dữ liệu thực tế.",
+            "title": "Chương 2–3: Hồi quy Tuyến tính, Logistic & Đánh giá Mô hình",
+            "description": "Đi sâu vào Hồi quy Tuyến tính (Nghiệm đóng), xử lý Overfitting với Ridge/Lasso, phân loại bằng Logistic Regression và chống Data Leakage trên dữ liệu thực tế.",
             "level": "intermediate",
             "category": "Học máy Có giám sát",
             "skill_domain": "supervised_ml",
@@ -403,66 +467,132 @@ for step in range(10):
             "lessons": [
                 {
                     "slug": "linear-regression-normal-equation",
-                    "title": "Hồi quy Tuyến tính & Phương trình Chuẩn (Normal Equation)",
+                    "title": "Chương 2.1 & 2.8: Hồi quy Tuyến tính & Nghiệm đóng (Closed-Form)",
                     "duration_minutes": 25,
                     "order_index": 1,
                     "skill_domain": "supervised_ml",
-                    "content_md": """### 1. Mô hình Hồi quy Tuyến tính
-Cho tập huấn luyện $(X, y)$, ta tìm $w, b$ sao cho hàm sai số bình phương trung bình (MSE) nhỏ nhất:
-$$\\text{MSE} = \\frac{1}{N} \\sum_{i=1}^{N} (\\hat{y}_i - y_i)^2$$
+                    "video_url": "/api/videos/tensorlab_linear_regression.mp4",
+                    "video_title": "Video bài giảng TensorLab: Hồi quy Tuyến tính, MSE & Nghiệm đóng Closed-Form (Theo lộ trình Chương 2.1 & 2.8)",
+                    "content_md": """### 1. Trực giác dễ hiểu (Vẽ đường thẳng đại diện xu hướng)
+Hãy xem video minh họa TensorLab ở trên! Khi bạn chấm lên biểu đồ các căn nhà (trục ngang là diện tích $m^2$, trục dọc là giá bán), Hồi quy Tuyến tính tìm một đường thẳng đi xuyên qua giữa đám mây điểm sao cho **tổng bình phương khoảng cách thẳng đứng** từ các điểm tới đường thẳng là nhỏ nhất.
 
-### 2. Nghiệm giải tích (Normal Equation)
-Khi bổ sung cột $1$ vào $X$ để gộp $b$ vào vector tham số $\\theta = [w; b]$, nghiệm tối ưu đóng có dạng:
-$$\\theta^* = (X_b^T X_b)^{-1} X_b^T y$$
-Trong thực tế lập trình, nên dùng `np.linalg.pinv` (giả nghịch đảo Moore-Penrose) hoặc `np.linalg.lstsq` để ổn định ngay cả khi các cột bị đa cộng tuyến.
+### 2. Công thức MSE & Nghiệm giải tích (Normal Equation)
+- **Hàm mất mát MSE**: $\\text{MSE} = \\frac{1}{N} \\sum_{i=1}^{N} (\\hat{y}_i - y_i)^2$.
+- **Mẹo ma trận hóa**: Gắn thêm cột toàn số `1` vào bên trái ma trận $X$ thành $X_b = [\\mathbf{1}, X]$ để gộp bias $b$ vào vector $\\theta = [b; w]$. Khi cho đạo hàm MSE bằng $0$, ta giải trực tiếp ra nghiệm đóng:
+  $$\\theta^* = (X_b^T X_b)^{-1} X_b^T y$$
+- **Hệ số xác định $R^2$**: $R^2 = 1 - \\frac{\\sum (y_i - \\hat{y}_i)^2}{\\sum (y_i - \\bar{y})^2}$ (càng gần `1.0` mô hình giải thích càng sát dữ liệu).
 
-### 3. Hệ số xác định $R^2$
-$$R^2 = 1 - \\frac{\\sum (y_i - \\hat{y}_i)^2}{\\sum (y_i - \\bar{y})^2}$$
-$R^2$ càng gần $1.0$ chứng tỏ mô hình giải thích tốt phương sai của dữ liệu.""",
+### 3. Ví dụ tính tay với 3 điểm dữ liệu
+Cho $x = [1, 2, 3]$ và $y = [3, 5, 7]$ (quy luật thật là $y = 2x + 1$).
+Nếu chọn thử $w = 1, b = 1 \\Rightarrow \\hat{y} = [2, 3, 4]$, sai số lần lượt là $[1, 2, 3] \\Rightarrow \\text{MSE} = (1^2+2^2+3^2)/3 = 4.67$. Khi giải Normal Equation, ta thu ngay $b = 1.0, w = 2.0$ với $\\text{MSE} = 0$ chỉ trong **1 phép tính**, không cần lặp Gradient Descent!
+
+### 4. Lỗi thường gặp & Mẹo lập trình
+- Nếu hai cột đặc trưng tỷ lệ thuận với nhau (đa cộng tuyến), $X_b^T X_b$ không khả nghịch và `np.linalg.inv` sẽ báo lỗi `Singular matrix`.
+- **Cách khắc phục chuẩn**: Luôn dùng `np.linalg.pinv(Xb.T @ Xb) @ Xb.T @ y` hoặc `np.linalg.lstsq(Xb, y, rcond=None)[0]`.""",
                     "code_example": """import numpy as np
 
 df = load_dataset("housing_vn")
-print("Số dòng:", len(df), "Các cột:", list(df.columns))
-print(df.head(3))""",
+X = df[["area_m2", "bedrooms"]].to_numpy()
+y = df["price_billion_vnd"].to_numpy()
+Xb = np.c_[np.ones(len(X)), X]
+theta = np.linalg.pinv(Xb.T @ Xb) @ Xb.T @ y
+print("Hệ số [bias, area_m2, bedrooms]:", np.round(theta, 4))""",
+                },
+                {
+                    "slug": "overfitting-regularization-ridge",
+                    "title": "Chương 2.9–2.10: Underfitting, Overfitting & Ridge / Lasso",
+                    "duration_minutes": 25,
+                    "order_index": 2,
+                    "skill_domain": "supervised_ml",
+                    "video_url": "https://www.youtube.com/watch?v=XwHrUa1qArE",
+                    "video_title": "[ML-CB] Chương 2.9 (Demo): Underfitting và Overfitting — Học AI Cùng Tài!",
+                    "content_md": """### 1. Trực giác dễ hiểu (Học tủ vs Hiểu bản chất)
+- **Underfitting (Chưa học tới nơi)**: Giống như dùng thước kẻ thẳng để uốn theo đường cong. Điểm trên cả tập Train lẫn tập Test đều kém.
+- **Overfitting (Học vẹt / Học tủ)**: Mô hình dùng đa thức bậc cao uốn lượn đi qua chính xác $100\\%$ từng điểm nhiễu trên tập Train, nhưng khi gặp dữ liệu mới (tập Test) thì dự đoán sai bét!
+
+### 2. Giải pháp Regularization (Phạt trọng số lớn)
+Để kìm hãm mô hình không uốn lượn quá đà theo nhiễu, ta cộng thêm hình phạt vào hàm mất mát MSE:
+- **Ridge Regression ($L_2$)**: $\\mathcal{L}_{\\text{Ridge}} = \\text{MSE} + \\alpha \\sum_{j=1}^D w_j^2$ (thu nhỏ đều tất cả trọng số về gần $0$, ổn định khi có đa cộng tuyến).
+- **Lasso Regression ($L_1$)**: $\\mathcal{L}_{\\text{Lasso}} = \\text{MSE} + \\alpha \\sum_{j=1}^D |w_j|$ (ép nhiều trọng số về **đúng bằng 0**, tự động chọn lọc đặc trưng quan trọng).
+
+### 3. Ví dụ nhận diện nhanh từ bảng điểm
+| Tình huống | Train Score | Test Score | Chẩn đoán & Cách xử lý |
+| :--- | :--- | :--- | :--- |
+| Underfitting | Thấp (vd $R^2 = 0.45$) | Thấp ($0.42$) | Thêm đặc trưng, tăng độ phức tạp mô hình |
+| Vừa khớp (Good fit) | Cao ($0.91$) | Cao ($0.89$) | Mô hình tổng quát tốt |
+| Overfitting | Rất cao ($0.99$) | Thấp ($0.58$) | Tăng dữ liệu, dùng Ridge/Lasso hoặc giảm bậc đa thức |
+
+### 4. Mẹo lập trình quan trọng
+Trong Ridge/Lasso, nhớ **chuẩn hóa dữ liệu bằng `StandardScaler`** trước khi huấn luyện, và **không** áp dụng hình phạt regularization lên hệ số chặn `bias`.""",
+                    "code_example": """import numpy as np
+from sklearn.linear_model import Ridge, Lasso
+
+X = np.array([[1.0, 2.0], [2.0, 4.1], [3.0, 5.9], [4.0, 8.2]])
+y = np.array([2.1, 4.0, 6.1, 8.0])
+ridge = Ridge(alpha=1.0).fit(X, y)
+lasso = Lasso(alpha=0.1).fit(X, y)
+print("Ridge coef:", np.round(ridge.coef_, 3))
+print("Lasso coef:", np.round(lasso.coef_, 3))""",
                 },
                 {
                     "slug": "logistic-regression-classification",
-                    "title": "Hồi quy Logistic & Hàm mất mát Cross-Entropy",
+                    "title": "Chương 3.1: Hồi quy Logistic & Hàm mất mát Cross-Entropy",
                     "duration_minutes": 30,
-                    "order_index": 2,
+                    "order_index": 3,
                     "skill_domain": "supervised_ml",
-                    "content_md": """### 1. Từ hồi quy sang phân loại nhị phân
-Hồi quy Logistic ánh xạ tổ hợp tuyến tính $z = Xw + b$ qua hàm Sigmoid để thu được xác suất thuộc lớp $1$:
-$$\\sigma(z) = \\frac{1}{1 + e^{-z}} \\in (0, 1)$$
+                    "video_url": "https://www.youtube.com/watch?v=p61oJFLoecQ",
+                    "video_title": "[ML-CB] Chương 3.1: Logistic Regression (Hồi quy Logistic) — Học AI Cùng Tài!",
+                    "content_md": """### 1. Trực giác dễ hiểu (Từ giá trị thực sang Xác suất Đậu/Rớt)
+Dù mang tên "Hồi quy", **Logistic Regression** thực chất dùng cho bài toán **Phân loại nhị phân** (ví dụ: Email Spam hay Không Spam, Khách hàng Rời bỏ hay Ở lại).
 
-### 2. Binary Cross-Entropy (Log Loss)
+Nếu dùng thẳng đường thẳng $z = Xw + b$, giá trị có thể chạy tới $-100$ hoặc $+500$. Ta đẩy $z$ đi qua cổng ép chữ S (**Sigmoid**) để mọi giá trị luôn nằm gọn trong khoảng xác suất $(0, 1)$:
+$$\\sigma(z) = \\frac{1}{1 + e^{-z}}$$
+Nếu $\\hat{p} \\ge 0.5$ ta dự đoán lớp $1$, ngược lại lớp $0$.
+
+### 2. Hàm mất mát Binary Cross-Entropy (Log Loss)
+Ta không dùng MSE cho phân loại vì hàm này không lồi với Sigmoid. Thay vào đó, ta dùng Log Loss:
 $$\\mathcal{L}(w, b) = -\\frac{1}{N} \\sum_{i=1}^N \\left[ y_i \\log(\\hat{p}_i) + (1 - y_i) \\log(1 - \\hat{p}_i) \\right]$$
-
-### 3. Đạo hàm cực đẹp của Logistic Regression
+Đạo hàm của nó có dạng cực kỳ gọn đẹp:
 $$\\nabla_w \\mathcal{L} = \\frac{1}{N} X^T (\\hat{p} - y), \\quad \\nabla_b \\mathcal{L} = \\frac{1}{N} \\sum_{i=1}^N (\\hat{p}_i - y_i)$$
-*Lưu ý:* Luôn clip $\\hat{p}$ trong $[10^{-15}, 1 - 10^{-15}]$ trước khi tính `np.log`!""",
+
+### 3. Ví dụ tính tay (Phạt nặng khi đoán tự tin sai)
+Giả sử nhãn thật $y = 1$:
+- Nếu mô hình dự đoán $\\hat{p} = 0.9$ (đúng và tự tin) -> Loss $= -\\ln(0.9) \\approx 0.105$ (rất nhỏ).
+- Nếu mô hình dự đoán $\\hat{p} = 0.01$ (sai mà còn tự tin!) -> Loss $= -\\ln(0.01) \\approx 4.605$ (phạt cực nặng!).
+
+### 4. Lỗi thường gặp khi lập trình
+Luôn chặn khoảng xác suất bằng `p = np.clip(p, 1e-15, 1 - 1e-15)` trước khi gọi `np.log(p)` để tránh `log(0) = -inf` gây ra `NaN`.""",
                     "code_example": """import numpy as np
 
 z = np.linspace(-6, 6, 7)
 sig = 1 / (1 + np.exp(-z))
-print("Sigmoid:", np.round(sig, 4))""",
+for zi, si in zip(z, sig):
+    print(f"z = {zi:5.1f} -> xác suất Sigmoid = {si:.4f}")""",
                 },
                 {
                     "slug": "data-pipeline-and-evaluation-metrics",
                     "title": "Xử lý Dữ liệu, Confusion Matrix & F1-Score",
                     "duration_minutes": 25,
-                    "order_index": 3,
+                    "order_index": 4,
                     "skill_domain": "evaluation",
-                    "content_md": """### 1. Tại sao Accuracy chưa đủ?
-Trong bài toán dự báo khách hàng rời bỏ (Churn) hay phát hiện gian lận, dữ liệu thường mất cân bằng lớp. Nếu 95% mẫu thuộc lớp 0, một mô hình đoán bừa toàn số 0 vẫn đạt 95% Accuracy nhưng vô dụng.
+                    "video_url": "https://www.youtube.com/watch?v=N7T29yPntGQ",
+                    "video_title": "[ML-CB] Chương 1.2: Pipeline cơ bản trong một bài toán Machine Learning — Học AI Cùng Tài!",
+                    "content_md": """### 1. Trực giác dễ hiểu (Cái bẫy Accuracy 99%)
+Giả sử ngân hàng có $1{,}000$ giao dịch, trong đó chỉ $10$ giao dịch gian lận ($1\\%$). Một mô hình "lười biếng" luôn đoán mọi giao dịch đều hợp lệ vẫn đạt **99% Accuracy**, nhưng lại bỏ sót $100\\%$ kẻ gian! Vì thế, với dữ liệu mất cân bằng lớp, ta phải nhìn vào **Precision**, **Recall** và **F1-Score**.
 
-### 2. Precision, Recall và F1-Score
-- **Precision** $= \\frac{TP}{TP + FP}$ (Trong số dự đoán Dương tính, bao nhiêu % đúng?)
-- **Recall** $= \\frac{TP}{TP + FN}$ (Trong số thực tế Dương tính, bắt được bao nhiêu %?)
-- **F1-Score** $= 2 \\cdot \\frac{\\text{Precision} \\cdot \\text{Recall}}{\\text{Precision} + \\text{Recall}}$
+### 2. Ý nghĩa 3 chỉ số cốt lõi
+- **Precision** $= \\frac{TP}{TP + FP}$: *"Khi mô hình báo gian lận, có bao nhiêu % là đúng thật?"* (Tránh báo động giả).
+- **Recall** $= \\frac{TP}{TP + FN}$: *"Trong tất cả kẻ gian thực tế, mô hình bắt sót hay bắt được bao nhiêu %?"* (Tránh bỏ lọt).
+- **F1-Score** $= 2 \\cdot \\frac{\\text{Precision} \\cdot \\text{Recall}}{\\text{Precision} + \\text{Recall}}$: Trung bình điều hòa cân bằng cả hai chỉ số.
 
-### 3. Chống Data Leakage
-Mọi bước `StandardScaler` hay `OneHotEncoder` phải đặt trong `Pipeline` hoặc chỉ `.fit()` trên **tập train**, tuyệt đối không `.fit()` trên toàn bộ tập dữ liệu trước khi chia `train_test_split`.""",
+### 3. Ví dụ tính tay Confusion Matrix
+Giả sử kiểm thử $8$ khách hàng, kết quả `TP=3, FP=1, FN=1, TN=3`:
+- $\\text{Precision} = 3 / (3 + 1) = 0.75$
+- $\\text{Recall} = 3 / (3 + 1) = 0.75$
+- $\\text{F1-Score} = 2 \\times (0.75 \\times 0.75) / (0.75 + 0.75) = 0.75$
+
+### 4. Lỗi nghiêm trọng nhất: Data Leakage (Rò rỉ dữ liệu)
+Tuyệt đối **không bao giờ** chạy `StandardScaler().fit_transform(X)` trên toàn bộ tập dữ liệu rồi mới gọi `train_test_split`! Làm vậy tức là mô hình đã "nhìn trộm" giá trị trung bình của tập Test. Luôn chia tập Train/Test trước hoặc đặt tất cả vào `sklearn.pipeline.Pipeline`.""",
                     "code_example": """from sklearn.metrics import classification_report
 y_true = [1, 0, 1, 1, 0, 0, 1, 0]
 y_pred = [1, 0, 0, 1, 0, 1, 1, 0]
@@ -510,7 +640,7 @@ print(classification_report(y_true, y_pred, digits=3))""",
         {
             "slug": "unsupervised-learning-discovery",
             "title": "Học không giám sát & Khai phá Dữ liệu",
-            "description": "Tìm hiểu cách tự động phân khúc dữ liệu không nhãn với thuật toán K-Means và giảm chiều dữ liệu bảo toàn phương sai bằng PCA (Principal Component Analysis).",
+            "description": "Phân biệt Học có giám sát với Không giám sát, cài đặt phân cụm K-Means, nén chiều dữ liệu PCA và đánh giá chất lượng cụm bằng Elbow & Silhouette.",
             "level": "intermediate",
             "category": "Học không giám sát",
             "skill_domain": "unsupervised_ml",
@@ -524,14 +654,24 @@ print(classification_report(y_true, y_pred, digits=3))""",
                     "duration_minutes": 25,
                     "order_index": 1,
                     "skill_domain": "unsupervised_ml",
-                    "content_md": """### 1. Ý tưởng K-Means
-K-Means chia $N$ điểm dữ liệu vào $K$ cụm sao cho tổng bình phương khoảng cách từ các điểm tới tâm cụm (inertia / WCSS) nhỏ nhất:
-$$J = \\sum_{k=1}^{K} \\sum_{x_i \\in C_k} \\|x_i - \\mu_k\\|_2^2$$
+                    "video_url": "https://www.youtube.com/watch?v=oW2VGubmt_c",
+                    "video_title": "[ML-CB] Chương 1.1: Phân biệt Supervised Learning với Unsupervised Learning — Học AI Cùng Tài!",
+                    "content_md": """### 1. Trực giác dễ hiểu (Tự chia nhóm không cần nhãn)
+Khác với Học có giám sát có sẵn đáp án $y$, **Học không giám sát** chỉ có dữ liệu thô $X$. Ví dụ: chuỗi siêu thị muốn chia $10{,}000$ khách hàng thành $5$ nhóm thói quen chi tiêu (khách VIP, khách tiết kiệm, khách săn sale...) mà chưa hề có nhãn phân loại sẵn.
 
-### 2. Hai bước lặp (Expectation - Maximization)
-1. **Gán cụm (Assignment):** Mỗi điểm chọn tâm cụm $\\mu_k$ gần nhất theo khoảng cách Euclidean.
-2. **Cập nhật tâm (Update):** Tâm cụm mới là trung bình cộng các điểm thuộc cụm đó: $\\mu_k = \\frac{1}{|C_k|}\\sum_{x_i \\in C_k} x_i$.
-Lặp lại cho đến khi tâm cụm hội tụ hoặc đạt `max_iters`.""",
+### 2. Thuật toán K-Means gồm 2 bước lặp (EM)
+K-Means cố gắng cực tiểu hóa tổng bình phương khoảng cách tới tâm cụm (Inertia / WCSS):
+$$J = \\sum_{k=1}^{K} \\sum_{x_i \\in C_k} \\|x_i - \\mu_k\\|_2^2$$
+1. **Bước Gán cụm (Assignment)**: Mỗi điểm chọn tâm cụm $\\mu_k$ gần mình nhất theo khoảng cách Euclidean.
+2. **Bước Cập nhật tâm (Update)**: Tâm cụm mới $\\mu_k$ dời về vị trí **trung bình cộng** của tất cả điểm vừa được gán vào cụm $k$.
+
+### 3. Ví dụ tính tay 1 vòng lặp
+Giả sử có 3 điểm 1D `[1, 2, 10]` và khởi tạo $2$ tâm cụm $\\mu_1 = 0, \\mu_2 = 8$:
+- Điểm `1` và `2` gần $\\mu_1 = 0$ hơn -> Cụm 1 = `{1, 2}`. Điểm `10` gần $\\mu_2 = 8$ hơn -> Cụm 2 = `{10}`.
+- Cập nhật tâm mới: $\\mu_1 = (1 + 2)/2 = 1.5$, $\\mu_2 = 10$. Sang vòng 2 tâm cụm không đổi nữa -> Hội tụ!
+
+### 4. Lỗi thường gặp & Mẹo lập trình
+- K-Means rất nhạy với đơn vị đo! Nếu cột `thu_nhap` từ `15` đến `150` triệu còn `tuoi` từ `18` đến `70`, khoảng cách sẽ bị cột lớn áp đảo -> **Nhớ chuẩn hóa Z-score trước khi chạy K-Means**.""",
                     "code_example": """import numpy as np
 df = load_dataset("mall_customers")
 print("Kích thước dữ liệu khách hàng:", df.shape)
@@ -543,34 +683,59 @@ print(df.describe().round(2))""",
                     "duration_minutes": 30,
                     "order_index": 2,
                     "skill_domain": "unsupervised_ml",
-                    "content_md": """### 1. Mục tiêu của PCA
-PCA tìm các trục trực giao mới (Principal Components) sao cho hình chiếu dữ liệu lên các trục này giữ lại được nhiều **phương sai** nhất.
+                    "video_url": "https://www.youtube.com/watch?v=6N8XYvi5BuM",
+                    "video_title": "[ML-CB] Chương 2.2: Ôn lại Đại số Tuyến tính Cơ bản (Ma trận & Vector) — Học AI Cùng Tài!",
+                    "content_md": """### 1. Trực giác dễ hiểu (Chụp ảnh vật thể 3D giữ nhiều chi tiết nhất)
+Khi chụp ảnh một chiếc ấm trà 3D xuống mặt phẳng 2D, góc chụp chính diện giúp bạn nhận ra ngay hình dáng ấm trà, còn góc chụp từ dưới đáy lên thì không. **PCA (Principal Component Analysis)** chính là thuật toán tìm "góc nhìn" mới (các trục trực giao) sao cho khi nén dữ liệu từ $100$ chiều xuống $2$ chiều, lượng thông tin (**phương sai**) giữ lại là lớn nhất!
 
-### 2. Các bước thực hiện PCA chuẩn
-1. **Chuẩn hóa tâm (Centering):** $X_c = X - \\bar{X}$.
-2. **Tính ma trận hiệp phương sai:** $\\Sigma = \\frac{1}{N-1} X_c^T X_c$.
-3. **Phân rã trị riêng hoặc SVD:** Tìm trị riêng $\\lambda_i$ và vector riêng $v_i$, sắp xếp giảm dần theo $\\lambda_i$.
-4. **Chiếu dữ liệu:** Chọn $k$ vector riêng đầu tiên $W_k \\in \\mathbb{R}^{D \\times k}$, ta có $Z = X_c W_k$.
-Tỷ lệ phương sai giải thích của thành phần thứ $i$ là $\\frac{\\lambda_i}{\\sum_j \\lambda_j}$.""",
+### 2. Bốn bước cài đặt PCA chuẩn
+1. **Đưa về tâm 0 (Mean Centering)**: $X_c = X - \\bar{X}$.
+2. **Tính ma trận hiệp phương sai**: $\\Sigma = \\frac{1}{N-1} X_c^T X_c$ (cho biết các cặp cột biến thiên cùng chiều hay ngược chiều).
+3. **Phân rã trị riêng**: Tìm trị riêng $\\lambda_i$ và vector riêng $v_i$, sắp xếp **giảm dần** theo $\\lambda_i$.
+4. **Chiếu dữ liệu**: Giữ lại $k$ vector riêng đầu tiên $W_k \\in \\mathbb{R}^{D \\times k}$, thu được tọa độ nén $Z = X_c W_k$.
+
+### 3. Ý nghĩa Tỷ lệ phương sai giải thích
+$$\\text{Explained Variance Ratio}_i = \\frac{\\lambda_i}{\\sum_j \\lambda_j}$$
+Nếu $2$ thành phần đầu chiếm tổng $\\ge 90\\%$ phương sai, bạn có thể yên tâm nén dữ liệu xuống $2$ chiều để vẽ biểu đồ trực quan hoặc huấn luyện mô hình nhanh hơn gấp bội!
+
+### 4. Lỗi thường gặp trong NumPy
+Hàm `np.linalg.eigh(cov)` trả về trị riêng theo thứ tự **tăng dần** (`nhỏ nhất -> lớn nhất`), nên bạn **bắt buộc phải đảo ngược thứ tự** bằng `idx = np.argsort(eigvals)[::-1]` trước khi lấy `k` vector đầu tiên!""",
                     "code_example": """import numpy as np
 X = np.random.default_rng(0).normal(size=(50, 4))
 Xc = X - X.mean(axis=0)
 cov = np.cov(Xc, rowvar=False)
 eigvals, eigvecs = np.linalg.eigh(cov)
-print("Trị riêng tăng dần:", np.round(eigvals, 3))""",
+idx = np.argsort(eigvals)[::-1]
+eigvals = eigvals[idx]
+print("Tỷ lệ phương sai giữ lại:", np.round(eigvals / eigvals.sum(), 3))""",
                 },
                 {
                     "slug": "evaluating-unsupervised-models",
-                    "title": "Chọn số cụm K tối ưu & Trực quan hóa Phân khúc",
+                    "title": "Chọn số cụm K tối ưu & Vector hóa tính khoảng cách",
                     "duration_minutes": 20,
                     "order_index": 3,
                     "skill_domain": "unsupervised_ml",
-                    "content_md": """### 1. Phương pháp Khuỷu tay (Elbow Method)
-Chạy K-Means với $K = 1, 2, \\dots, 10$ và vẽ đồ thị Inertia. Điểm gãy ("khuỷu tay") là nơi tốc độ giảm inertia chậm lại rõ rệt.
+                    "video_url": "https://www.youtube.com/watch?v=l-SV-CuTi6c",
+                    "video_title": "[ML-CB] Chương 2.6.4 (Code): Tối ưu hóa bằng Vector hóa — Học AI Cùng Tài!",
+                    "content_md": """### 1. Trực giác dễ hiểu (Khi nào $K = 3$, khi nào $K = 5$?)
+Trong Học không giám sát không có nhãn đúng để tính Accuracy. Nếu cứ tăng $K$ lên bằng số điểm dữ liệu $N$, sai số Inertia sẽ giảm về $0$ nhưng vô nghĩa vì mỗi người thành một cụm riêng. Ta cần tìm điểm cân bằng tối ưu.
 
-### 2. Hệ số Silhouette
-Đo mức độ gắn kết trong cụm so với cụm lân cận gần nhất, nằm trong $[-1, 1]$ (càng gần $1$ phân cụm càng tách bạch).""",
-                    "code_example": """print("Dùng Playground để vẽ biểu đồ phân cụm K-Means trên mall_customers!")""",
+### 2. Hai phương pháp đánh giá cụm phổ biến
+- **Phương pháp Khuỷu tay (Elbow Method)**: Chạy K-Means với $K = 1, 2, \\dots, 10$ và vẽ đồ thị Inertia. Nơi đường cong gập góc mạnh nhất rồi đi ngang chính là $K$ hợp lý.
+- **Hệ số Silhouette Score** $\\in [-1, 1]$: Đo khoảng cách trung bình tới cùng cụm ($a$) so với cụm hàng xóm gần nhất ($b$):
+  $$s = \\frac{b - a}{\\max(a, b)}$$
+  Giá trị gần `+1` chứng tỏ các cụm tách bạch rõ ràng; gần `0` là cụm chồng lấn; âm nghĩa là gán nhầm cụm.
+
+### 3. Vector hóa tính khoảng cách cực nhanh bằng Broadcasting
+Thay vì viết 2 vòng lặp `for` tính khoảng cách giữa $N$ điểm $X$ `(N, D)` và $K$ tâm cụm `C` `(K, D)`, chỉ cần mở rộng chiều:
+`dists = np.linalg.norm(X[:, None, :] - C[None, :, :], axis=2)`
+Kết quả trả về ma trận khoảng cách `(N, K)` nhanh hơn hàng chục lần!""",
+                    "code_example": """import numpy as np
+X = np.array([[0.0, 0.0], [1.0, 1.0], [10.0, 10.0]])
+centroids = np.array([[0.5, 0.5], [9.0, 9.0]])
+dists = np.linalg.norm(X[:, None, :] - centroids[None, :, :], axis=2)
+print("Khoảng cách tới từng tâm:\\n", np.round(dists, 2))
+print("Nhãn cụm gần nhất:", np.argmin(dists, axis=1))""",
                 },
             ],
             "quiz": {
@@ -606,8 +771,8 @@ Chạy K-Means với $K = 1, 2, \\dots, 10$ và vẽ đồ thị Inertia. Điể
         },
         {
             "slug": "neural-networks-and-transformers",
-            "title": "Mạng Nơ-ron & Kiến trúc Transformer từ đầu",
-            "description": "Hiểu sâu bản chất lan truyền thẳng, lan truyền ngược (Backpropagation) qua ReLU/Cross-Entropy và tự tay lập trình cơ chế Scaled Dot-Product Attention — trái tim của LLM.",
+            "title": "Chương 5 & Deep Learning: Từ Mạng Nơ-ron đến Transformer",
+            "description": "Đi từ Mạng Nơ-ron đa tầng (MLP), hàm kích hoạt ReLU và Lan truyền ngược (Backprop) đến cơ chế Attention và Skip Connection trong Transformer/ResNet.",
             "level": "advanced",
             "category": "Deep Learning",
             "skill_domain": "deep_learning",
@@ -617,57 +782,90 @@ Chạy K-Means với $K = 1, 2, \\dots, 10$ và vẽ đồ thị Inertia. Điể
             "lessons": [
                 {
                     "slug": "activation-relu-and-backprop",
-                    "title": "Hàm kích hoạt ReLU & Lan truyền ngược (Backpropagation)",
+                    "title": "Chương 5.1: Mạng Nơ-ron, ReLU & Lan truyền ngược",
                     "duration_minutes": 25,
                     "order_index": 1,
                     "skill_domain": "deep_learning",
-                    "content_md": """### 1. ReLU Forward & Backward
-Hàm kích hoạt phổ biến nhất trong mạng sâu là ReLU:
-$$\\text{ReLU}(x) = \\max(0, x)$$
-Trong lan truyền ngược, theo quy tắc dây chuyền (Chain Rule), gradient đi qua ReLU chỉ giữ nguyên tại các vị trí $x > 0$ và bằng $0$ tại $x \\le 0$:
-$$\\frac{\\partial \\mathcal{L}}{\\partial x} = \\frac{\\partial \\mathcal{L}}{\\partial y} \\odot \\mathbb{I}(x > 0)$$
+                    "video_url": "https://www.youtube.com/watch?v=o6wg6QSn__g",
+                    "video_title": "[ML-CB] Chương 5.1: Neural Network (Mạng Nơ-ron Cơ bản) — Học AI Cùng Tài!",
+                    "content_md": """### 1. Trực giác dễ hiểu (Nhiều tầng tuyến tính gộp lại vẫn chỉ là đường thẳng)
+Nếu chỉ xếp chồng 10 tầng nhân ma trận tuyến tính $W_2(W_1 x)$ mà không có hàm kích hoạt phi tuyến, kết quả vẫn suy biến thành **một tầng tuyến tính duy nhất** $(W_2 W_1) x$ và không thể học đường cong phức tạp! Hàm kích hoạt **ReLU** đóng vai trò như "van đóng mở tín hiệu" tạo ra tính phi tuyến cực kỳ đơn giản nhưng hiệu quả.
 
-### 2. Cross-Entropy cho phân loại đa lớp
-Với nhãn đúng $y_i \\in \\{0, \\dots, K-1\\}$ và xác suất $P_{i, c}$:
-$$\\mathcal{L} = -\\frac{1}{N} \\sum_{i=1}^{N} \\log(P_{i, y_i} + \\epsilon)$$""",
+### 2. ReLU Forward & Quy tắc dây chuyền Backpropagation
+- **Lan truyền thẳng (Forward)**: $\\text{ReLU}(x) = \\max(0, x)$.
+- **Lan truyền ngược (Backward)**: Đạo hàm của ReLU bằng `1` tại nơi $x > 0$ và bằng `0` tại nơi $x \\le 0$:
+  $$\\frac{\\partial \\mathcal{L}}{\\partial x} = \\frac{\\partial \\mathcal{L}}{\\partial y} \\odot \\mathbb{I}(x > 0)$$
+- **Cross-Entropy đa lớp**: $\\mathcal{L} = -\\frac{1}{N} \\sum_{i=1}^{N} \\log(P_{i, y_i} + \\epsilon)$.
+
+### 3. Ví dụ tính tay luồng gradient qua ReLU
+Giả sử đầu vào $x = [-2.0, 0.5, 3.0]$:
+- **Forward**: $y = [0.0, 0.5, 3.0]$ (giá trị âm bị chặn thành 0).
+- Nếu tầng sau truyền về gradient $dy = [1.5, 2.0, -1.0]$ -> **Backward**: $dx = [0.0, 2.0, -1.0]$ (cổng nào bị đóng lúc đi xuôi thì lúc đi ngược cũng chặn gradient bằng `0`!).
+
+### 4. Lỗi thường gặp khi tự viết Backprop
+Quên lưu lại mảng đầu vào `x` lúc Forward (cache) khiến lúc Backward không biết vị trí nào `x > 0`.""",
                     "code_example": """import numpy as np
 x = np.array([-2.0, 0.0, 3.5])
+y = np.maximum(0, x)
 dy = np.array([1.0, 1.0, 2.0])
 dx = dy * (x > 0)
-print("dx:", dx)""",
+print("Forward y:", y)
+print("Backward dx:", dx)""",
                 },
                 {
                     "slug": "scaled-dot-product-attention",
-                    "title": "Cơ chế Scaled Dot-Product Attention (Attention Is All You Need)",
+                    "title": "Chương 5.2 & Attention: Từ MLP đến Scaled Dot-Product Attention",
                     "duration_minutes": 35,
                     "order_index": 2,
                     "skill_domain": "deep_learning",
-                    "content_md": """### 1. Công thức Attention kinh điển
-Với ma trận Query $Q \\in \\mathbb{R}^{T_q \\times d_k}$, Key $K \\in \\mathbb{R}^{T_k \\times d_k}$ và Value $V \\in \\mathbb{R}^{T_k \\times d_v}$:
+                    "video_url": "https://www.youtube.com/watch?v=lA1pgMgY1eA",
+                    "video_title": "[ML-CB] Chương 5.2 (Code): Cài đặt Neural Network với Keras và MNIST — Học AI Cùng Tài!",
+                    "content_md": """### 1. Trực giác dễ hiểu (Tra cứu từ điển bằng Query - Key - Value)
+Hãy hình dung bạn đang đọc câu *"Con mèo trèo lên cây vì **nó** thích ngủ trên cao"*. Để hiểu từ **"nó"** chỉ **"con mèo"**, cơ chế **Attention** biến mỗi từ thành 3 vector:
+- **Query ($Q$)**: Câu hỏi *"Tôi đang cần tìm thông tin về chủ thể nào?"*
+- **Key ($K$)**: Nhãn đại diện cho từng từ trong câu để so khớp với câu hỏi.
+- **Value ($V$)**: Nội dung ý nghĩa thực sự sẽ được lấy ra nếu độ khớp cao.
+
+### 2. Công thức Scaled Dot-Product Attention ("Attention Is All You Need")
 $$\\text{Attention}(Q, K, V) = \\text{softmax}\\left(\\frac{QK^T}{\\sqrt{d_k}} + M\\right) V$$
 
-### 2. Tại sao phải chia cho $\\sqrt{d_k}$?
-Khi $d_k$ lớn, tích vô hướng $QK^T$ có phương sai tỷ lệ thuận với $d_k$. Nếu không chia cho $\\sqrt{d_k}$, giá trị rơi vào vùng bão hòa của Softmax khiến gradient gần như bằng $0$.
+### 3. Tại sao phải chia cho $\\sqrt{d_k}$ và dùng Causal Mask $M$?
+- **Ổn định phương sai**: Nếu vector $Q, K$ dài $d_k = 64$, tích vô hướng $QK^T$ có phương sai lớn gấp $64$ lần, đẩy Softmax vào vùng bão hòa gradient bằng $0$. Chia $\\sqrt{d_k}$ đưa phương sai về $1$.
+- **Causal Masking (GPT)**: Khi dự đoán chữ tiếp theo, token ở vị trí $t$ **không được nhìn trộm** tương lai $t+1$. Ta cộng ma trận tam giác trên $M = -10^9$ trước Softmax để xác suất nhìn về tương lai trở thành $e^{-10^9} = 0$.
 
-### 3. Causal Masking cho mô hình sinh ngôn ngữ (GPT)
-Để token tại vị trí $t$ không "nhìn trộm" token tương lai $t+1$, ta cộng ma trận mask $M$ với giá trị $-\\infty$ (hoặc $-10^9$) tại tam giác trên trước khi qua Softmax.""",
+### 4. Mẹo lập trình với NumPy
+Dùng `np.triu(np.ones((T, T)), k=1) * (-1e9)` để tạo Causal Mask trong 1 dòng lệnh.""",
                     "code_example": """import numpy as np
 T = 4
 causal_mask = np.triu(np.ones((T, T)), k=1) * (-1e9)
-print("Causal Mask:\\n", causal_mask)""",
+print("Causal Mask (0 = được nhìn, -1e9 = bị che):\\n", causal_mask)""",
                 },
                 {
                     "slug": "transformer-architecture-overview",
-                    "title": "Tổng quan Multi-Head Attention & Residual Connection",
+                    "title": "Residual Connection, ResNet & Multi-Head Attention",
                     "duration_minutes": 25,
                     "order_index": 3,
                     "skill_domain": "deep_learning",
-                    "content_md": """### 1. Multi-Head Attention
-Thay vì chỉ tính một phép Attention duy nhất, Transformer chiếu $Q, K, V$ sang $h$ không gian con khác nhau để mỗi "head" học một loại quan hệ ngữ cảnh riêng (cú pháp, ngữ nghĩa, tham chiếu).
+                    "video_url": "https://www.youtube.com/watch?v=cKiSEvuQxUQ",
+                    "video_title": "[CV] Bài 4: ResNet & Skip Connection F(x) + x — Học AI Cùng Tài!",
+                    "content_md": """### 1. Trực giác dễ hiểu (Đường cao tốc cho Gradient)
+Khi xếp mạng sâu $50$ hay $150$ tầng (dù là CNN trong ResNet hay Transformer trong GPT), tín hiệu gradient khi truyền ngược từ cuối về đầu bị nhân liên tiếp với nhiều số nhỏ khiến nó teo dần về `0` (**Vanishing Gradient**).
 
-### 2. Residual Connection & LayerNorm
-Mỗi khối Encoder/Decoder đều bọc bởi $\\text{LayerNorm}(x + \\text{Sublayer}(x))$ giúp dòng gradient truyền thông suốt qua hàng chục tầng mạng.""",
-                    "code_example": """print("Hoàn thành bài tập Scaled Dot-Product Attention để kiểm chứng trực tiếp bằng code!")""",
+Ý tưởng thiên tài trong cả **ResNet** và **Transformer** là mở thêm **đường tắt (Skip / Residual Connection)**: cho phép dữ liệu đi thẳng cộng trực tiếp vào đầu ra $y = x + \\text{Sublayer}(x)$.
+
+### 2. Kiến trúc khối Transformer hiện đại
+- **Multi-Head Attention**: Tách $Q, K, V$ thành $h$ đầu (heads) song song. Đầu 1 chú ý ngữ pháp, đầu 2 chú ý đại từ nhân xưng, đầu 3 chú ý ngữ cảnh thời gian... sau đó ghép lại (`concat`) và chiếu tuyến tính.
+- **Residual + LayerNorm**: $\\text{LayerNorm}(x + \\text{Sublayer}(x))$ giữ giá trị kích hoạt ổn định qua hàng chục tầng mạng.
+
+### 3. Mẹo kiểm tra Shape khi cài đặt Multi-Head Attention
+Nếu tensor có shape `(B, T, D)` với `h` heads (`d_head = D // h`), thứ tự reshape chuẩn là:
+`(B, T, D) -> reshape(B, T, h, d_head) -> transpose(0, 2, 1, 3)` để ra `(B, h, T, d_head)` trước khi nhân $Q K^T$!""",
+                    "code_example": """import numpy as np
+B, T, D, H = 2, 5, 16, 4
+X = np.ones((B, T, D))
+# Tách sang H heads có kích thước d_head = D // H = 4
+Xh = X.reshape(B, T, H, D // H).transpose(0, 2, 1, 3)
+print("Shape gốc:", X.shape, "-> Multi-Head:", Xh.shape)""",
                 },
             ],
             "quiz": {
@@ -720,6 +918,14 @@ Mỗi khối Encoder/Decoder đều bọc bởi $\\text{LayerNorm}(x + \\text{Su
             db.add(course)
             db.commit()
             db.refresh(course)
+        else:
+            changed_c = False
+            for field in ("title", "description", "estimated_hours", "order_index"):
+                if getattr(course, field) != c_data[field]:
+                    setattr(course, field, c_data[field])
+                    changed_c = True
+            if changed_c:
+                db.commit()
         course_objs[course.slug] = course
 
         for l_data in c_data["lessons"]:
@@ -731,6 +937,8 @@ Mỗi khối Encoder/Decoder đều bọc bởi $\\text{LayerNorm}(x + \\text{Su
                     title=l_data["title"],
                     content_md=l_data["content_md"],
                     code_example=l_data["code_example"],
+                    video_url=l_data.get("video_url", ""),
+                    video_title=l_data.get("video_title", ""),
                     duration_minutes=l_data["duration_minutes"],
                     order_index=l_data["order_index"],
                     skill_domain=l_data["skill_domain"],
@@ -738,6 +946,26 @@ Mỗi khối Encoder/Decoder đều bọc bởi $\\text{LayerNorm}(x + \\text{Su
                 db.add(lesson)
                 db.commit()
                 db.refresh(lesson)
+            else:
+                changed_l = False
+                if lesson.title != l_data["title"]:
+                    lesson.title = l_data["title"]
+                    changed_l = True
+                if lesson.order_index != l_data["order_index"]:
+                    lesson.order_index = l_data["order_index"]
+                    changed_l = True
+                if l_data.get("video_url") and lesson.video_url != l_data["video_url"]:
+                    lesson.video_url = l_data["video_url"]
+                    lesson.video_title = l_data.get("video_title", "")
+                    changed_l = True
+                if len(l_data["content_md"]) > len(lesson.content_md or ""):
+                    lesson.content_md = l_data["content_md"]
+                    changed_l = True
+                if l_data.get("code_example") and len(l_data["code_example"]) > len(lesson.code_example or ""):
+                    lesson.code_example = l_data["code_example"]
+                    changed_l = True
+                if changed_l:
+                    db.commit()
             lesson_objs[lesson.slug] = lesson
 
         q_data = c_data["quiz"]

@@ -222,7 +222,12 @@ def test_courses_enrollment_lessons_and_quiz(client: TestClient):
     assert enr2.status_code == 200 and enr2.json()["enrolled"] is False
 
     detail = client.get(f"/api/courses/{courses[0]['slug']}", headers=headers).json()
-    assert len(detail["lessons"]) >= 3
+    assert len(detail["lessons"]) >= 4
+    assert all(l.get("video_url") and l.get("video_title") for l in detail["lessons"])
+    assert any(l["video_url"] == "/api/videos/tensorlab_gradient_descent.mp4" for l in detail["lessons"])
+    vid_res = client.get("/api/videos/tensorlab_gradient_descent.mp4")
+    assert vid_res.status_code == 200
+    assert vid_res.headers.get("content-type", "").startswith("video/mp4")
     assert len(detail["quizzes"]) >= 1
 
     les_id = detail["lessons"][0]["id"]
@@ -410,6 +415,29 @@ def test_instructor_crud_course_and_dataset(client: TestClient):
     )
     assert c_resp.status_code == 201
     cid = c_resp.json()["id"]
+    l_resp = client.post(
+        f"/api/courses/{cid}/lessons",
+        json={
+            "slug": "pytest-temp-lesson-video",
+            "title": "Bài giảng Video Test",
+            "content_md": "Nội dung mẫu",
+            "code_example": "print(1)",
+            "video_url": "https://www.youtube.com/watch?v=URjf7xObtkw",
+            "video_title": "Video mẫu",
+            "skill_domain": "linear_algebra",
+            "order_index": 1,
+        },
+        headers=inst_headers,
+    )
+    assert l_resp.status_code == 201
+    lid = l_resp.json()["id"]
+    u_les = client.put(
+        f"/api/lessons/{lid}",
+        json={"video_url": "/api/videos/tensorlab_linear_regression.mp4", "video_title": "Đã cập nhật"},
+        headers=inst_headers,
+    )
+    assert u_les.status_code == 200
+    assert u_les.json()["video_url"] == "/api/videos/tensorlab_linear_regression.mp4"
     assert client.delete(f"/api/courses/{cid}", headers=inst_headers).status_code == 200
 
     csv_bytes = b"x,y\n1,2\n3,4\n5,6\n"

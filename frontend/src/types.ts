@@ -35,6 +35,8 @@ export interface LessonItem {
   title: string;
   content_md: string;
   code_example: string;
+  video_url?: string;
+  video_title?: string;
   duration_minutes: number;
   order_index: number;
   skill_domain: string;

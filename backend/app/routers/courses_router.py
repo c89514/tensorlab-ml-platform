@@ -1,11 +1,16 @@
 import json
+import re
+import secrets
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
+from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
 from ..auth import get_current_user, get_optional_user, require_instructor
+from ..config import MAX_VIDEO_UPLOAD_BYTES, VIDEOS_DIR
 from ..database import get_db
 from ..models import (
     Course,
@@ -133,6 +138,8 @@ def get_course_detail(
             "title": l.title,
             "content_md": l.content_md,
             "code_example": l.code_example,
+            "video_url": l.video_url or "",
+            "video_title": l.video_title or "",
             "duration_minutes": l.duration_minutes,
             "order_index": l.order_index,
             "skill_domain": l.skill_domain,
@@ -323,6 +330,50 @@ def delete_lesson(
     db.delete(lesson)
     db.commit()
     return {"message": "Đã xóa bài giảng."}
+
+
+_VIDEO_MIME_TYPES = {
+    ".mp4": "video/mp4",
+    ".webm": "video/webm",
+    ".ogg": "video/ogg",
+}
+
+
+@router.get("/videos/{filename}")
+def stream_lesson_video(filename: str):
+    if Path(filename).name != filename:
+        raise HTTPException(status_code=400, detail="Tên tệp video không hợp lệ.")
+    ext = Path(filename).suffix.lower()
+    if ext not in _VIDEO_MIME_TYPES:
+        raise HTTPException(status_code=400, detail="Định dạng video không được hỗ trợ.")
+    target = VIDEOS_DIR / filename
+    if not target.is_file():
+        raise HTTPException(status_code=404, detail="Không tìm thấy video bài giảng.")
+    return FileResponse(target, media_type=_VIDEO_MIME_TYPES[ext])
+
+
+@router.post("/videos/upload", status_code=status.HTTP_201_CREATED)
+async def upload_lesson_video(
+    file: UploadFile = File(...),
+    _instructor: User = Depends(require_instructor),
+):
+    orig_name = Path(file.filename or "lesson.mp4").name
+    ext = Path(orig_name).suffix.lower()
+    if ext not in {".mp4", ".webm"}:
+        raise HTTPException(status_code=400, detail="Chỉ hỗ trợ tải lên tệp video .mp4 hoặc .webm.")
+    content = await file.read()
+    if not content:
+        raise HTTPException(status_code=400, detail="Tệp video rỗng.")
+    if len(content) > MAX_VIDEO_UPLOAD_BYTES:
+        raise HTTPException(status_code=400, detail="Dung lượng video tối đa 50MB.")
+    stem = re.sub(r"[^a-zA-Z0-9_-]+", "-", Path(orig_name).stem).strip("-").lower() or "lesson"
+    safe_name = f"{stem[:48]}_{secrets.token_hex(4)}{ext}"
+    (VIDEOS_DIR / safe_name).write_bytes(content)
+    return {
+        "video_url": f"/api/videos/{safe_name}",
+        "filename": safe_name,
+        "size_bytes": len(content),
+    }
 
 
 @router.post("/lessons/{lesson_id}/complete")

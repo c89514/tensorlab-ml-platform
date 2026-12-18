@@ -3,34 +3,49 @@
 EXTRA_COURSES_DATA = [
     {
         "slug": "nlp-cv-recsys-from-scratch",
-        "title": "NLP, Thị giác Máy tính & Hệ Gợi ý từ đầu",
-        "description": "Cài đặt các thuật toán cốt lõi trong Xử lý Ngôn ngữ Tự nhiên (TF-IDF, BLEU), Thị giác Máy tính (IoU, ViT Patch Embedding) và Hệ gợi ý (Adjusted Cosine Similarity) bằng NumPy.",
+        "title": "Thị giác Máy tính (Paper → Code), NLP & Hệ Gợi ý",
+        "description": "Đi từ các kiến trúc CNN kinh điển (LeNet-5, ResNet, Faster R-CNN / IoU) đến biểu diễn văn bản TF-IDF, BLEU Score và Hệ gợi ý tìm kiếm vector tương đồng.",
         "level": "intermediate",
         "category": "NLP, CV & RecSys",
         "skill_domain": "nlp_cv",
         "thumbnail_color": "from-pink-500 to-rose-600",
-        "estimated_hours": 7,
+        "estimated_hours": 8,
         "order_index": 5,
         "lessons": [
             {
-                "slug": "tfidf-and-bleu-nlp",
-                "title": "Biểu diễn văn bản TF-IDF & Đánh giá BLEU Score",
+                "slug": "cnn-lenet-to-resnet-vision",
+                "title": "CV Bài 1–4: Từ LeNet-5, AlexNet đến Mạng Tích chập CNN",
                 "duration_minutes": 25,
                 "order_index": 1,
                 "skill_domain": "nlp_cv",
-                "content_md": """### 1. Trọng số TF-IDF (Term Frequency - Inverse Document Frequency)
-TF-IDF đo lường mức độ quan trọng của một từ $t$ trong văn bản $d$ thuộc tập $N$ văn bản:
-$$\\text{TF}(t, d) = \\frac{\\text{count}(t, d)}{|d|}, \\quad \\text{IDF}(t) = \\ln\\left(\\frac{1 + N}{1 + \\text{df}(t)}\\right) + 1$$
-Vector mỗi văn bản thường được chuẩn hóa theo chuẩn $L_2$ để so sánh độ tương đồng Cosine công bằng bất kể độ dài câu.
+                "video_url": "https://www.youtube.com/watch?v=E7IVOTTPyvc",
+                "video_title": "[CV] Bài 1: LeNet-5 & Mạng Tích Chập CNN (Paper → Code) — Học AI Cùng Tài!",
+                "content_md": """### 1. Trực giác dễ hiểu (Tại sao ảnh cần CNN thay vì MLP?)
+Một bức ảnh màu kích thước nhỏ $224 \\times 224 \\times 3$ đã có tới **150,528** pixel. Nếu nối thẳng vào lớp ẩn $1{,}000$ nơ-ron của mạng MLP thông thường, chỉ riêng tầng đầu đã tốn hơn **150 triệu tham số**! Hơn nữa, MLP làm mất cấu trúc không gian (pixel hàng xóm).
 
-### 2. Chỉ số BLEU Score cho Dịch máy & Sinh văn bản
-BLEU tính trung bình nhân độ chính xác n-gram có cắt ngưỡng (clipped precision) kết hợp hệ số phạt độ dài (Brevity Penalty):
-$$\\text{BLEU} = \\text{BP} \\cdot \\exp\\left(\\frac{1}{N} \\sum_{n=1}^{N} \\ln p_n\\right)$$
-Nếu câu sinh ra ngắn hơn câu tham chiếu ($c \\le r$), $\\text{BP} = e^{1 - r/c}$, ngược lại $\\text{BP} = 1$.""",
+**CNN (Convolutional Neural Network)** giải quyết bằng cách dùng các **bộ lọc nhỏ (Kernel $3 \\times 3$)** trượt qua toàn bộ ảnh để phát hiện cạnh, góc, rồi ghép thành hình khối phức tạp.
+
+### 2. Công thức tính kích thước đầu ra của lớp Conv2D
+Cho ảnh vuông cạnh $W$, bộ lọc kích thước $K$, lề đệm (Padding) $P$ và bước trượt (Stride) $S$:
+$$W_{\\text{out}} = \\left\\lfloor \\frac{W - K + 2P}{S} \\right\\rfloor + 1$$
+
+### 3. Ví dụ tính tay cụ thể
+Cho ảnh kích thước $W = 28$, dùng kernel $K = 3$, padding $P = 1$, stride $S = 1$:
+$$W_{\\text{out}} = \\left\\lfloor \\frac{28 - 3 + 2(1)}{1} \\right\\rfloor + 1 = 28$$
+Với `K=3, P=1, S=1`, kích thước không gian ảnh giữ nguyên như ban đầu (`same padding`)!
+
+### 4. Mẹo nắm vững Paper → Code
+Từ LeNet-5 (1998) -> AlexNet (2012, thêm ReLU & Dropout) -> VGG-16 (chồng các bộ lọc $3\\times 3$) -> ResNet (thêm đường tắt $F(x)+x$), tất cả đều mở rộng dựa trên đúng phép tích chập 2D này.""",
                 "code_example": """import numpy as np
-docs = ["hoc may co ban", "hoc sau va nlp", "may tinh va du lieu"]
-vocab = sorted(set(w for d in docs for w in d.split()))
-print("Từ vựng:", vocab)""",
+
+# Ví dụ phép tích chập 2D cơ bản với kernel phát hiện cạnh dọc
+img = np.array([[10, 10, 0, 0], [10, 10, 0, 0], [10, 10, 0, 0], [10, 10, 0, 0]], dtype=float)
+kernel = np.array([[1, 0, -1], [1, 0, -1], [1, 0, -1]], dtype=float)
+out = np.zeros((2, 2))
+for i in range(2):
+    for j in range(2):
+        out[i, j] = np.sum(img[i:i+3, j:j+3] * kernel)
+print("Feature map phát hiện biên dọc:\\n", out)""",
             },
             {
                 "slug": "cv-iou-and-patch-vision",
@@ -38,33 +53,83 @@ print("Từ vựng:", vocab)""",
                 "duration_minutes": 25,
                 "order_index": 2,
                 "skill_domain": "nlp_cv",
-                "content_md": """### 1. Intersection over Union (IoU)
-Trong bài toán Phát hiện Vật thể (Object Detection), độ khớp giữa khung dự đoán $A$ và khung nhãn thật $B$ được đo bằng:
-$$\\text{IoU}(A, B) = \\frac{\\text{Area}(A \\cap B)}{\\text{Area}(A \\cup B)} \\in [0, 1]$$
+                "video_url": "https://www.youtube.com/watch?v=0FOOmGjA63M",
+                "video_title": "[CV] Bài 7: Faster R-CNN Giải thích Trực quan (Anchor Boxes, IoU/NMS) — Học AI Cùng Tài!",
+                "content_md": """### 1. Trực giác dễ hiểu (Chấm điểm khung nhận diện vật thể)
+Trong bài toán Phát hiện Vật thể (Faster R-CNN, YOLO), mô hình vẽ một hình chữ nhật dự đoán quanh chiếc xe hơi. Làm sao biết khung vẽ đó **chính xác hay bị lệch**? Ta đo phần diện tích trùng khớp giữa khung dự đoán $A$ và khung đáp án thật $B$ thông qua chỉ số **IoU**.
 
-### 2. Patch Embedding trong Vision Transformer (ViT)
-ViT chia ảnh $(H, W, C)$ thành lưới các mảnh vuông kích thước $P \\times P$, trải phẳng mỗi mảnh thành vector $P^2 C$ chiều, chiếu tuyến tính sang chiều $D$ và ghép thêm token `[CLS]` ở đầu chuỗi.""",
+### 2. Công thức Intersection over Union (IoU) & Vision Transformer Patching
+- **Chỉ số IoU**:
+  $$\\text{IoU}(A, B) = \\frac{\\text{Area}(A \\cap B)}{\\text{Area}(A \\cup B)} \\in [0, 1]$$
+  Với $\\text{Area}(A \\cup B) = \\text{Area}(A) + \\text{Area}(B) - \\text{Area}(A \\cap B)$. Thông thường $\\text{IoU} \\ge 0.5$ được tính là phát hiện đúng!
+- **Patch Embedding trong ViT**: Chia ảnh $(H, W, C)$ thành các mảnh vuông kích thước $P \\times P$, trải phẳng mỗi mảnh thành vector $P^2 C$ chiều, chiếu sang chiều $D$ và ghép token `[CLS]` ở đầu chuỗi.
+
+### 3. Ví dụ tính tay IoU giữa 2 khung tọa độ `[x1, y1, x2, y2]`
+Cho `A = [0, 0, 10, 10]` (diện tích $100$) và `B = [5, 5, 15, 15]` (diện tích $100$):
+- Tọa độ vùng giao: `x_left = max(0, 5) = 5`, `y_top = max(0, 5) = 5`, `x_right = min(10, 15) = 10`, `y_bot = min(10, 15) = 10`.
+- Diện tích giao $= (10 - 5) \\times (10 - 5) = 25$.
+- Diện tích hợp $= 100 + 100 - 25 = 175 \\Rightarrow \\text{IoU} = 25 / 175 \\approx 0.143$.
+
+### 4. Lỗi thường gặp khi code IoU
+Nếu hai khung không chạm nhau (`x_right <= x_left` hoặc `y_bot <= y_top`), hiệu tọa độ bị số âm! Luôn kẹp bằng `max(0, x_right - x_left)` trước khi nhân.""",
                 "code_example": """import numpy as np
 b1 = [0, 0, 10, 10]
 b2 = [5, 5, 15, 15]
 inter = max(0, min(b1[2], b2[2]) - max(b1[0], b2[0])) * max(0, min(b1[3], b2[3]) - max(b1[1], b2[1]))
-print("Diện tích giao:", inter)""",
+area1 = (b1[2] - b1[0]) * (b1[3] - b1[1])
+area2 = (b2[2] - b2[0]) * (b2[3] - b2[1])
+iou = inter / (area1 + area2 - inter)
+print(f"Giao = {inter}, IoU = {iou:.4f}")""",
             },
             {
-                "slug": "collaborative-filtering-recsys",
-                "title": "Hệ Gợi ý: Lọc cộng tác & Adjusted Cosine Similarity",
+                "slug": "tfidf-and-bleu-nlp",
+                "title": "Biểu diễn văn bản TF-IDF & Đánh giá BLEU Score",
                 "duration_minutes": 25,
                 "order_index": 3,
                 "skill_domain": "nlp_cv",
-                "content_md": """### 1. Tại sao cần Adjusted Cosine Similarity?
-Trong hệ gợi ý sản phẩm (Item-based CF), mỗi người dùng có thói quen chấm điểm khác nhau (người dễ tính chấm 4-5 sao, người khó tính chỉ chấm 2-3 sao).
+                "video_url": "https://www.youtube.com/watch?v=XEdJwjpkzpU",
+                "video_title": "[ML-CB] Chương 4.2 (Code): Cài đặt Mô hình Softmax Regression — Học AI Cùng Tài!",
+                "content_md": """### 1. Trực giác dễ hiểu (Từ nào thực sự phân biệt văn bản?)
+Máy tính không đọc hiểu chữ viết trực tiếp mà phải biến câu thành vector số. Tuy nhiên, nếu chỉ đếm số lần xuất hiện từ, các từ nối như *"là, và, của"* sẽ áp đảo toàn bộ câu. **TF-IDF** giải quyết bằng cách vừa thưởng cho từ xuất hiện nhiều trong bài viết hiện tại (**TF**), vừa phạt nặng những từ quá phổ thông ở bài nào cũng gặp (**IDF**).
 
-### 2. Công thức trừ trung bình người dùng
-Gọi $\\bar{R}_u$ là điểm đánh giá trung bình của người dùng $u$ trên tất cả sản phẩm họ đã đánh giá. Độ tương đồng điều chỉnh giữa sản phẩm $i$ và $j$ tính trên tập người dùng $U_{ij}$ đã đánh giá **cả hai** sản phẩm:
-$$\\text{sim}(i, j) = \\frac{\\sum_{u \\in U_{ij}} (R_{u,i} - \\bar{R}_u)(R_{u,j} - \\bar{R}_u)}{\\sqrt{\\sum_{u \\in U_{ij}} (R_{u,i} - \\bar{R}_u)^2}\\sqrt{\\sum_{u \\in U_{ij}} (R_{u,j} - \\bar{R}_u)^2}}$$""",
+### 2. Công thức TF-IDF & BLEU Score
+- **TF-IDF**:
+  $$\\text{TF}(t, d) = \\frac{\\text{count}(t, d)}{|d|}, \\quad \\text{IDF}(t) = \\ln\\left(\\frac{1 + N}{1 + \\text{df}(t)}\\right) + 1$$
+  Sau đó chuẩn hóa $L_2$ từng hàng để so sánh Cosine công bằng không phụ thuộc câu dài hay ngắn.
+- **BLEU Score** (Dịch máy): Tính trung bình nhân độ chính xác n-gram có cắt ngưỡng kết hợp hệ số phạt câu quá ngắn (**Brevity Penalty**):
+  $$\\text{BLEU} = \\text{BP} \\cdot \\exp\\left(\\frac{1}{N} \\sum_{n=1}^{N} \\ln p_n\\right), \\quad \\text{BP} = \\begin{cases} e^{1 - r/c} & c \\le r \\\\ 1 & c > r \\end{cases}$$
+
+### 3. Mẹo lập trình với Clipped Precision trong BLEU
+Nếu câu tham chiếu có 1 từ `"mèo"`, nhưng mô hình lặp `"mèo mèo mèo"`, số lần đếm đúng tối đa bị cắt ngưỡng bằng đúng số lần từ đó xuất hiện trong câu tham chiếu (`min(count_pred, count_ref)`).""",
+                "code_example": """import numpy as np
+docs = ["hoc may co ban", "hoc sau va nlp", "may tinh va du lieu"]
+vocab = sorted(set(w for d in docs for w in d.split()))
+print("Từ vựng:", vocab)""",
+            },
+            {
+                "slug": "collaborative-filtering-recsys",
+                "title": "Hệ Gợi ý: Lọc cộng tác & Tìm kiếm Vector Tương đồng",
+                "duration_minutes": 25,
+                "order_index": 4,
+                "skill_domain": "nlp_cv",
+                "video_url": "https://www.youtube.com/watch?v=NWi_oQ916EM",
+                "video_title": "[IR] DINOv2 + FAISS: Tìm kiếm Tương đồng Vector với FastAPI — Học AI Cùng Tài!",
+                "content_md": """### 1. Trực giác dễ hiểu (Khẩu vị chấm sao của từng người)
+Giả sử người dùng An dễ tính (phim nào cũng chấm 4–5 sao), còn Bình khó tính (thích lắm mới cho 3 sao). Nếu tính Cosine trực tiếp trên bảng điểm thô, thuật toán sẽ nhầm tưởng sở thích của An và Bình trái ngược nhau hoàn toàn! **Adjusted Cosine Similarity** khắc phục bằng cách trừ đi điểm trung bình của chính người dùng đó trước khi so sánh.
+
+### 2. Công thức Adjusted Cosine Similarity
+Gọi $\\bar{R}_u$ là điểm trung bình của người dùng $u$ trên tất cả sản phẩm họ đã đánh giá ($R_{u, k} > 0$). Độ tương đồng giữa sản phẩm $i$ và $j$ tính trên tập người dùng $U_{ij}$ đã đánh giá **cả hai** sản phẩm:
+$$\\text{sim}(i, j) = \\frac{\\sum_{u \\in U_{ij}} (R_{u,i} - \\bar{R}_u)(R_{u,j} - \\bar{R}_u)}{\\sqrt{\\sum_{u \\in U_{ij}} (R_{u,i} - \\bar{R}_u)^2}\\sqrt{\\sum_{u \\in U_{ij}} (R_{u,j} - \\bar{R}_u)^2}}$$
+
+### 3. Mẹo xử lý số 0 (Chưa đánh giá)
+- Khi tính $\\bar{R}_u$, **tuyệt đối không** tính gộp các ô bằng `0` (ô chưa đánh giá), mà chỉ lấy trung bình trên các ô khác `0`.
+- Nếu mẫu số bằng `0` (không có người dùng chung hoặc phương sai bằng 0), trả về `0.0`.""",
                 "code_example": """import numpy as np
 R = np.array([[5.0, 3.0, 0.0], [4.0, 0.0, 2.0], [1.0, 2.0, 5.0]])
-print("Ma trận đánh giá (0 = chưa đánh giá):\\n", R)""",
+print("Ma trận đánh giá (0 = chưa đánh giá):\\n", R)
+for u in range(len(R)):
+    rated = R[u][R[u] > 0]
+    print(f"User {u} điểm trung bình: {rated.mean():.2f}")""",
             },
         ],
         "quiz": {
@@ -108,7 +173,7 @@ print("Ma trận đánh giá (0 = chưa đánh giá):\\n", R)""",
     {
         "slug": "preprocessing-timeseries-mlops",
         "title": "Tiền xử lý Dữ liệu, Chuỗi thời gian & MLOps Thực chiến",
-        "description": "Nắm vững các kỹ thuật chuẩn hóa đặc trưng, K-Fold Cross Validation, xử lý chuỗi thời gian (EMA, Lag Features), đánh giá ROC-AUC và giám sát Data Drift bằng chỉ số PSI.",
+        "description": "Chuẩn hóa dữ liệu chuẩn quy trình ML, kiểm định K-Fold Cross-Validation, phân tích chuỗi thời gian EMA/Lag và giám sát Data Drift trong vận hành thực tế.",
         "level": "intermediate",
         "category": "Tiền xử lý & MLOps",
         "skill_domain": "preprocessing",
@@ -118,57 +183,81 @@ print("Ma trận đánh giá (0 = chưa đánh giá):\\n", R)""",
         "lessons": [
             {
                 "slug": "feature-scaling-and-cv",
-                "title": "Chuẩn hóa đặc trưng Z-Score/Min-Max & K-Fold Cross-Validation",
+                "title": "Chuẩn hóa Z-Score/Min-Max & K-Fold Cross-Validation",
                 "duration_minutes": 20,
                 "order_index": 1,
                 "skill_domain": "preprocessing",
-                "content_md": """### 1. Z-Score & Min-Max Scaling
-- **Z-Score Standardization:** $z = \\frac{x - \\mu}{\\sigma}$ (đưa trung bình về 0, độ lệch chuẩn về 1).
-- **Min-Max Normalization:** $x' = \\frac{x - x_{\\min}}{x_{\\max} - x_{\\min}} \\in [0, 1]$.
-*Xử lý biên quan trọng:* Nếu một cột là hằng số ($\\sigma = 0$ hoặc $x_{\\max} = x_{\\min}$), cần gán cột kết quả bằng `0.0` để tránh chia cho 0 sinh ra `NaN`.
+                "video_url": "https://www.youtube.com/watch?v=Ic7fTsO9Auo",
+                "video_title": "[ML-CB] Chương 1.3 (Code): Code Pipeline Machine Learning Cơ bản — Học AI Cùng Tài!",
+                "content_md": """### 1. Trực giác dễ hiểu (Đưa mọi thước đo về cùng vạch xuất phát)
+Khi dự đoán giá nhà, cột `diện_tích` dao động quanh `50 - 200`, còn cột `số_phòng_ngủ` chỉ từ `1 - 5`. Nhiều thuật toán (Gradient Descent, KNN, K-Means, SVM) sẽ bị lệch hẳn về phía cột có con số lớn nếu bạn không **chuẩn hóa (Feature Scaling)** về cùng thang đo.
 
-### 2. K-Fold Cross-Validation
-Chia ngẫu nhiên $N$ mẫu thành $K$ phần rời nhau có kích thước xấp xỉ nhau; mỗi lượt lấy 1 phần làm tập kiểm định (validation) và $K-1$ phần còn lại làm tập huấn luyện.""",
+### 2. Z-Score Standardization vs Min-Max Normalization
+- **Z-Score Standardization**: $z = \\frac{x - \\mu}{\\sigma}$ (đưa trung bình về $0$, độ lệch chuẩn về $1$; ít nhạy với ngoại lai vừa phải).
+- **Min-Max Normalization**: $x' = \\frac{x - x_{\\min}}{x_{\\max} - x_{\\min}} \\in [0, 1]$.
+
+### 3. Xử lý biên & K-Fold Cross-Validation
+- **Cột hằng số**: Nếu một cột có mọi giá trị giống nhau ($\\sigma = 0$ hoặc $x_{\\max} = x_{\\min}$), gán ngay cột kết quả bằng `0.0` để không gặp `ZeroDivisionError` / `NaN`.
+- **K-Fold Cross-Validation**: Thay vì chỉ chia Train/Val một lần dễ gặp may rủi, ta chia dữ liệu thành $K$ phần (thường $K=5$), lần lượt cho từng phần làm tập kiểm định và lấy trung bình điểm đánh giá.""",
                 "code_example": """import numpy as np
 X = np.array([[10.0, 5.0], [20.0, 5.0], [30.0, 5.0]])
-std = X.std(axis=0)
-print("Độ lệch chuẩn:", std)""",
+mean = X.mean(axis=0, keepdims=True)
+std = X.std(axis=0, keepdims=True)
+X_scaled = np.where(std == 0, 0.0, (X - mean) / np.where(std == 0, 1.0, std))
+print("Kết quả chuẩn hóa an toàn với cột hằng số:\\n", np.round(X_scaled, 3))""",
             },
             {
                 "slug": "time-series-ema-lags",
-                "title": "Phân tích Chuỗi thời gian: EMA & Đặc trưng Độ trễ (Lag Features)",
+                "title": "Chuỗi thời gian: Trung bình trượt EMA & Lag Features",
                 "duration_minutes": 20,
                 "order_index": 2,
                 "skill_domain": "preprocessing",
-                "content_md": """### 1. Trung bình trượt hàm mũ (Exponential Moving Average - EMA)
-Khác với trung bình trượt đơn giản (SMA), EMA gán trọng số lớn hơn cho các quan sát gần nhất:
-$$S_0 = x_0, \\quad S_t = \\alpha x_t + (1 - \\alpha) S_{t-1}, \\quad \\alpha \\in (0, 1]$$
+                "video_url": "https://www.youtube.com/watch?v=Q3id37jFCKY",
+                "video_title": "[ML-CB] Chương 2.6.2 (Code): Cài đặt Gradient Descent & Momentum (EMA) — Học AI Cùng Tài!",
+                "content_md": """### 1. Trực giác dễ hiểu (Ưu tiên tín hiệu mới nhất)
+Trong dữ liệu chứng khoán, lưu lượng truy cập web hay nhiệt độ theo ngày, ngày hôm qua luôn có sức ảnh hưởng mạnh hơn ngày cách đây 1 tháng. Đồng thời, chính bộ tối ưu **Momentum** trong Deep Learning cũng dùng cơ chế trung bình trượt hàm mũ (**EMA**) này để làm mượt hướng đi của Gradient!
 
-### 2. Tạo đặc trưng độ trễ (Lag Features)
-Để dùng mô hình ML dạng bảng dự báo chuỗi $x_t$, ta biến đổi chuỗi 1D thành ma trận supervised trong đó hàng thứ $i$ chứa $[x_{t-1}, x_{t-2}, \\dots, x_{t-L}]$.""",
+### 2. Công thức EMA & Lag Features
+- **Exponential Moving Average (EMA)**:
+  $$S_0 = x_0, \\quad S_t = \\alpha x_t + (1 - \\alpha) S_{t-1}, \\quad \\alpha \\in (0, 1]$$
+  Khi $\\alpha$ càng gần `1`, EMA bám sát biến động tức thời; khi $\\alpha$ nhỏ (vd `0.1`), đường EMA rất mượt để lọc nhiễu.
+- **Lag Features (Đặc trưng độ trễ)**: Biến đổi chuỗi 1D `[10, 12, 15, 14, 18]` thành bảng supervised mà mỗi dòng tại bước $t$ chứa $[x_{t-1}, x_{t-2}, \\dots, x_{t-L}]$ làm đầu vào cho mô hình dự báo $x_t$.
+
+### 3. Mẹo chia Train/Test cho chuỗi thời gian
+**Không bao giờ xáo trộn ngẫu nhiên (`shuffle`)** dữ liệu chuỗi thời gian! Phải luôn dùng dữ liệu quá khứ làm Train và đoạn tương lai làm Test.""",
                 "code_example": """import numpy as np
 x = np.array([10., 12., 15., 14., 18.])
 alpha = 0.5
 ema = [x[0]]
 for v in x[1:]:
     ema.append(alpha * v + (1 - alpha) * ema[-1])
-print("EMA:", np.round(ema, 2))""",
+print("EMA (alpha=0.5):", np.round(ema, 2))""",
             },
             {
                 "slug": "mlops-data-drift-psi",
-                "title": "Giám sát Mô hình Production: Phát hiện Data Drift bằng PSI & ROC-AUC",
+                "title": "MLOps Production: Phát hiện Data Drift bằng PSI & ROC-AUC",
                 "duration_minutes": 25,
                 "order_index": 3,
                 "skill_domain": "evaluation",
-                "content_md": """### 1. Population Stability Index (PSI)
-Trong MLOps, khi phân phối dữ liệu đầu vào thực tế (Actual) lệch khỏi phân phối lúc huấn luyện (Expected), hiệu năng mô hình sẽ suy giảm (Data Drift).
-Chia dữ liệu thành $B$ khoảng (bins), gọi $E_i$ và $A_i$ là tỷ lệ mẫu rơi vào bin $i$:
+                "video_url": "https://www.youtube.com/watch?v=xlMHDZfPrSA",
+                "video_title": "[ML-CB] Chương 2.10 (Code): Linear Regression, Ridge và Lasso với Scikit-learn — Học AI Cùng Tài!",
+                "content_md": """### 1. Trực giác dễ hiểu (Khi thế giới ngoài đời thay đổi)
+Một mô hình dự báo hành vi mua sắm được huấn luyện từ dữ liệu trước dịch hay trước lạm phát có thể bỗng dưng dự đoán sai hàng loạt sau 6 tháng triển khai (Production), dù code không hề có bug! Hiện tượng dữ liệu đầu vào thực tế trôi lệch khỏi phân phối lúc huấn luyện gọi là **Data Drift**.
+
+### 2. Chỉ số PSI (Population Stability Index)
+Chia dải giá trị thành $B$ khoảng (bins), gọi $E_i$ là tỷ lệ mẫu trong tập gốc (Expected) và $A_i$ là tỷ lệ mẫu hiện tại (Actual) rơi vào bin $i$:
 $$\\text{PSI} = \\sum_{i=1}^{B} (A_i - E_i) \\cdot \\ln\\left(\\frac{A_i}{E_i}\\right)$$
-- $\\text{PSI} < 0.1$: Ổn định.
-- $0.1 \\le \\text{PSI} < 0.25$: Dịch chuyển nhẹ, cần theo dõi.
-- $\\text{PSI} \\ge 0.25$: Drift nghiêm trọng, cần huấn luyện lại mô hình!""",
+- $\\text{PSI} < 0.1$: Dữ liệu ổn định, an toàn.
+- $0.1 \\le \\text{PSI} < 0.25$: Có dịch chuyển nhẹ, cần theo dõi thêm.
+- $\\text{PSI} \\ge 0.25$: Drift nghiêm trọng -> Cần cảnh báo và huấn luyện lại mô hình!
+
+### 3. Mẹo lập trình tránh log(0) khi tính PSI
+Nếu một bin không có mẫu nào ($E_i = 0$ hoặc $A_i = 0$), luôn kẹp xác suất tối thiểu bằng `eps = 1e-4` (`np.clip(p, 1e-4, None)`) trước khi lấy `np.log(A / E)`.""",
                 "code_example": """import numpy as np
-print("Tính PSI và ROC-AUC từ đầu trong bài tập thực hành!")""",
+expected = np.array([0.2, 0.3, 0.3, 0.2])
+actual = np.array([0.05, 0.15, 0.4, 0.4])
+psi = np.sum((actual - expected) * np.log(actual / expected))
+print(f"PSI = {psi:.4f} ->", "Cảnh báo Drift!" if psi >= 0.25 else "Ổn định")""",
             },
         ],
         "quiz": {

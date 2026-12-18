@@ -60,6 +60,8 @@ class Lesson(Base):
     title: Mapped[str] = mapped_column(String(255), nullable=False)
     content_md: Mapped[str] = mapped_column(Text, nullable=False)
     code_example: Mapped[str] = mapped_column(Text, default="")
+    video_url: Mapped[str] = mapped_column(String(512), default="", nullable=False)
+    video_title: Mapped[str] = mapped_column(String(255), default="", nullable=False)
     duration_minutes: Mapped[int] = mapped_column(Integer, default=20)
     order_index: Mapped[int] = mapped_column(Integer, default=1)
     skill_domain: Mapped[str] = mapped_column(String(64), nullable=False)

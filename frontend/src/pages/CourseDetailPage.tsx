@@ -6,14 +6,44 @@ import {
   CheckCircle2,
   Circle,
   Code2,
+  ExternalLink,
   HelpCircle,
   Play,
   Terminal,
+  Video,
 } from 'lucide-react';
 import { apiFetch, LEVEL_LABELS } from '../api';
 import { useAuth } from '../AuthContext';
 import { MarkdownMath } from '../components/MarkdownMath';
 import { CourseDetail, ExecutionResult } from '../types';
+
+type ParsedVideo =
+  | { kind: 'youtube'; embedUrl: string; watchUrl: string }
+  | { kind: 'file'; src: string; watchUrl: string }
+  | { kind: 'link'; watchUrl: string };
+
+function parseLessonVideo(url?: string): ParsedVideo | null {
+  const raw = (url || '').trim();
+  if (!raw) return null;
+  const ytMatch = raw.match(
+    /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([A-Za-z0-9_-]{11})/
+  );
+  if (ytMatch) {
+    return {
+      kind: 'youtube',
+      embedUrl: `https://www.youtube.com/embed/${ytMatch[1]}?rel=0`,
+      watchUrl: raw,
+    };
+  }
+  if (raw.startsWith('/api/videos/') || /\.(mp4|webm|ogg)(\?.*)?$/i.test(raw)) {
+    return {
+      kind: 'file',
+      src: raw,
+      watchUrl: raw,
+    };
+  }
+  return { kind: 'link', watchUrl: raw };
+}
 
 export function CourseDetailPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -187,8 +217,13 @@ export function CourseDetailPage() {
                       <div className="font-semibold leading-snug">
                         {idx + 1}. {les.title}
                       </div>
-                      <div className="text-[12px] text-slate-500 mt-0.5 tabular-nums">
-                        {les.duration_minutes} phút
+                      <div className="text-[12px] text-slate-500 mt-0.5 tabular-nums flex items-center gap-2">
+                        <span>{les.duration_minutes} phút</span>
+                        {les.video_url && (
+                          <span className="inline-flex items-center gap-1 text-[#1D4ED8] font-medium">
+                            <Video className="w-3 h-3" /> Video
+                          </span>
+                        )}
                       </div>
                     </div>
                   </button>
@@ -274,6 +309,59 @@ export function CourseDetailPage() {
                   </Link>
                 )}
               </div>
+
+              {(() => {
+                const parsedVideo = parseLessonVideo(activeLesson.video_url);
+                if (!parsedVideo) return null;
+                return (
+                  <div className="border border-slate-200 rounded-xl overflow-hidden bg-slate-50">
+                    <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-white border-b border-slate-200">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <Video className="w-4 h-4 text-[#1D4ED8] shrink-0" />
+                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-blue-50 text-[#1D4ED8] border border-blue-200 shrink-0">
+                          {parsedVideo.kind === 'file' ? 'Video gốc TensorLab' : 'Video bài giảng'}
+                        </span>
+                        <span className="text-[13px] font-medium text-slate-800 truncate">
+                          {activeLesson.video_title || 'Video minh họa trực quan'}
+                        </span>
+                      </div>
+                      <a
+                        href={parsedVideo.watchUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#1D4ED8] hover:underline shrink-0"
+                      >
+                        {parsedVideo.kind === 'youtube' ? 'Mở trên YouTube' : 'Mở video'}
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                    </div>
+                    {parsedVideo.kind === 'youtube' ? (
+                      <div className="aspect-video w-full bg-[#0E1117]">
+                        <iframe
+                          key={parsedVideo.embedUrl}
+                          src={parsedVideo.embedUrl}
+                          title={activeLesson.video_title || activeLesson.title}
+                          className="w-full h-full"
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                          allowFullScreen
+                          loading="lazy"
+                        />
+                      </div>
+                    ) : parsedVideo.kind === 'file' ? (
+                      <div className="aspect-video w-full bg-[#0E1117]">
+                        <video
+                          key={parsedVideo.src}
+                          src={parsedVideo.src}
+                          controls
+                          playsInline
+                          preload="metadata"
+                          className="w-full h-full"
+                        />
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              })()}
 
               <MarkdownMath content={activeLesson.content_md} />
 
