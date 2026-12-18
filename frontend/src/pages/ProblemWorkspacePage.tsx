@@ -31,12 +31,22 @@ export function ProblemWorkspacePage() {
   const [solutionCode, setSolutionCode] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const draftKey = slug ? `tensorlab_draft_${slug}` : '';
+
+  const handleCodeChange = (val: string) => {
+    setCode(val);
+    if (draftKey) {
+      localStorage.setItem(draftKey, val);
+    }
+  };
+
   const loadProblem = () => {
     if (!slug) return;
     apiFetch<ProblemDetail>(`/problems/${slug}`)
       .then((p) => {
         setProblem(p);
-        setCode((prev) => prev || p.starter_code);
+        const savedDraft = draftKey ? localStorage.getItem(draftKey) : null;
+        setCode((prev) => prev || savedDraft || p.starter_code);
         if (p.solution_code) setSolutionCode(p.solution_code);
         if (p.dataset) {
           apiFetch<DatasetDetail>(`/datasets/${p.dataset.slug}`)
@@ -325,10 +335,13 @@ export function ProblemWorkspacePage() {
         <div className="lg:col-span-7">
           <CodeWorkbench
             code={code}
-            onChange={setCode}
+            onChange={handleCodeChange}
             onRun={handleRun}
             onSubmit={handleSubmit}
-            onReset={() => setCode(problem.starter_code)}
+            onReset={() => {
+              if (draftKey) localStorage.removeItem(draftKey);
+              setCode(problem.starter_code);
+            }}
             running={running}
             submitting={submitting}
             result={result}

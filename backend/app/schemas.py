@@ -34,6 +34,28 @@ class AuthResponse(BaseModel):
     user: UserOut
 
 
+class ProfileUpdateRequest(BaseModel):
+    full_name: str = Field(..., min_length=2, max_length=255)
+
+
+class ChangePasswordRequest(BaseModel):
+    old_password: str = Field(..., min_length=4, max_length=128)
+    new_password: str = Field(..., min_length=6, max_length=128)
+
+
+class ForgotPasswordRequest(BaseModel):
+    email: str
+
+
+class ResetPasswordRequest(BaseModel):
+    token: str
+    new_password: str = Field(..., min_length=6, max_length=128)
+
+
+class AdminRoleUpdateRequest(BaseModel):
+    role: str
+
+
 # ---------- Courses & Lessons ----------
 class LessonCreate(BaseModel):
     slug: str

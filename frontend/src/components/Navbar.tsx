@@ -3,6 +3,12 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { LogOut } from 'lucide-react';
 import { useAuth } from '../AuthContext';
 
+const ROLE_LABELS: Record<string, string> = {
+  admin: 'Quản trị viên',
+  instructor: 'Giảng viên',
+  student: 'Học viên',
+};
+
 export function Navbar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
@@ -39,7 +45,7 @@ export function Navbar() {
           </span>
         </Link>
 
-        <nav className="hidden md:flex items-center gap-6">
+        <nav className="hidden md:flex items-center gap-5">
           <NavLink to="/dashboard" className={navLinkClass}>
             Tiến độ
           </NavLink>
@@ -55,9 +61,14 @@ export function Navbar() {
           <NavLink to="/datasets" className={navLinkClass}>
             Dữ liệu
           </NavLink>
-          {user?.role === 'instructor' && (
+          {(user?.role === 'instructor' || user?.role === 'admin') && (
             <NavLink to="/instructor" className={navLinkClass}>
               Giảng viên
+            </NavLink>
+          )}
+          {user?.role === 'admin' && (
+            <NavLink to="/admin" className={navLinkClass}>
+              Quản trị
             </NavLink>
           )}
         </nav>
@@ -74,14 +85,14 @@ export function Navbar() {
                   <strong className="font-semibold text-slate-900">{user.streak_days}</strong> ngày
                 </span>
               </div>
-              <div className="hidden lg:block text-right">
+              <Link to="/profile" className="hidden lg:block text-right hover:opacity-80 transition-opacity ease-lab">
                 <div className="text-[13px] font-semibold text-slate-900 leading-tight">
                   {user.full_name}
                 </div>
-                <div className="text-[12px] text-slate-500">
-                  {user.role === 'instructor' ? 'Giảng viên' : 'Học viên'}
+                <div className="text-[12px] text-[#1D4ED8] font-medium">
+                  {ROLE_LABELS[user.role] || 'Học viên'} · Hồ sơ
                 </div>
-              </div>
+              </Link>
               <button
                 type="button"
                 onClick={() => {
@@ -122,9 +133,19 @@ export function Navbar() {
         <NavLink to="/datasets" className="text-slate-700 hover:text-[#1D4ED8] whitespace-nowrap font-medium">
           Dữ liệu
         </NavLink>
-        {user?.role === 'instructor' && (
+        {(user?.role === 'instructor' || user?.role === 'admin') && (
           <NavLink to="/instructor" className="text-slate-700 hover:text-[#1D4ED8] whitespace-nowrap font-medium">
             Giảng viên
+          </NavLink>
+        )}
+        {user?.role === 'admin' && (
+          <NavLink to="/admin" className="text-slate-700 hover:text-[#1D4ED8] whitespace-nowrap font-medium">
+            Quản trị
+          </NavLink>
+        )}
+        {user && (
+          <NavLink to="/profile" className="text-[#1D4ED8] whitespace-nowrap font-medium">
+            Hồ sơ
           </NavLink>
         )}
       </div>

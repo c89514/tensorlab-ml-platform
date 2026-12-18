@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './AuthContext';
 import { Navbar } from './components/Navbar';
+import { AdminPage } from './pages/AdminPage';
 import { AuthPage } from './pages/AuthPage';
 import { CourseDetailPage } from './pages/CourseDetailPage';
 import { CoursesPage } from './pages/CoursesPage';
@@ -11,6 +12,7 @@ import { InstructorPage } from './pages/InstructorPage';
 import { PlaygroundPage } from './pages/PlaygroundPage';
 import { ProblemWorkspacePage } from './pages/ProblemWorkspacePage';
 import { ProblemsPage } from './pages/ProblemsPage';
+import { ProfilePage } from './pages/ProfilePage';
 
 export function App() {
   return (
@@ -22,6 +24,8 @@ export function App() {
             <Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/auth" element={<AuthPage />} />
+              <Route path="/profile" element={<ProfilePage />} />
+              <Route path="/admin" element={<AdminPage />} />
               <Route path="/dashboard" element={<DashboardPage />} />
               <Route path="/courses" element={<CoursesPage />} />
               <Route path="/courses/:slug" element={<CourseDetailPage />} />

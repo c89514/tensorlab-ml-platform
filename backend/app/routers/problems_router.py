@@ -1,4 +1,5 @@
 import json
+import threading
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -17,6 +18,8 @@ from ..schemas import (
 )
 
 router = APIRouter(prefix="/api", tags=["Problems & Sandbox"])
+_inflight_lock = threading.Lock()
+_inflight_submissions: set[tuple[int, int]] = set()
 
 
 def _dataset_map(db: Session) -> dict[str, str]:
@@ -181,52 +184,65 @@ def submit_problem_code(
     if not prob:
         raise HTTPException(status_code=404, detail="Không tìm thấy bài tập.")
 
-    test_cases = json.loads(prob.test_cases_json or "[]")
-    dataset_slug = prob.dataset.slug if prob.dataset else None
+    key = (current_user.id, prob.id)
+    with _inflight_lock:
+        if key in _inflight_submissions:
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail="Bài nộp trước đó đang được chấm, vui lòng chờ giây lát.",
+            )
+        _inflight_submissions.add(key)
 
-    had_passed_before = (
-        db.query(Submission)
-        .filter(
-            Submission.user_id == current_user.id,
-            Submission.problem_id == prob.id,
-            Submission.status == "passed",
+    try:
+        test_cases = json.loads(prob.test_cases_json or "[]")
+        dataset_slug = prob.dataset.slug if prob.dataset else None
+
+        had_passed_before = (
+            db.query(Submission)
+            .filter(
+                Submission.user_id == current_user.id,
+                Submission.problem_id == prob.id,
+                Submission.status == "passed",
+            )
+            .first()
+            is not None
         )
-        .first()
-        is not None
-    )
 
-    result = execute_python_code(
-        code=payload.code,
-        test_cases=test_cases,
-        dataset_slug=dataset_slug,
-        dataset_map=_dataset_map(db),
-    )
+        result = execute_python_code(
+            code=payload.code,
+            test_cases=test_cases,
+            dataset_slug=dataset_slug,
+            dataset_map=_dataset_map(db),
+        )
 
-    sub = Submission(
-        user_id=current_user.id,
-        problem_id=prob.id,
-        code=payload.code,
-        status=result["status"],
-        score=float(result["score"]),
-        passed_tests=int(result["passed_tests"]),
-        total_tests=int(result["total_tests"]),
-        runtime_ms=int(result["runtime_ms"]),
-        stdout=result["stdout"],
-        stderr=result["stderr"],
-        test_results_json=json.dumps(result["test_results"], ensure_ascii=False),
-        metrics_json=json.dumps(result["metrics"], ensure_ascii=False),
-        plots_json=json.dumps(result["plots"]),
-    )
-    db.add(sub)
+        sub = Submission(
+            user_id=current_user.id,
+            problem_id=prob.id,
+            code=payload.code,
+            status=result["status"],
+            score=float(result["score"]),
+            passed_tests=int(result["passed_tests"]),
+            total_tests=int(result["total_tests"]),
+            runtime_ms=int(result["runtime_ms"]),
+            stdout=result["stdout"],
+            stderr=result["stderr"],
+            test_results_json=json.dumps(result["test_results"], ensure_ascii=False),
+            metrics_json=json.dumps(result["metrics"], ensure_ascii=False),
+            plots_json=json.dumps(result["plots"]),
+        )
+        db.add(sub)
 
-    xp_earned = 0
-    if result["status"] == "passed" and not had_passed_before:
-        xp_earned = prob.xp_reward
-        current_user.xp += xp_earned
-    db.commit()
-    db.refresh(sub)
+        xp_earned = 0
+        if result["status"] == "passed" and not had_passed_before:
+            xp_earned = prob.xp_reward
+            current_user.xp += xp_earned
+        db.commit()
+        db.refresh(sub)
 
-    return ExecutionResultOut(**result, submission_id=sub.id, xp_earned=xp_earned)
+        return ExecutionResultOut(**result, submission_id=sub.id, xp_earned=xp_earned)
+    finally:
+        with _inflight_lock:
+            _inflight_submissions.discard(key)
 
 
 @router.post("/playground/run", response_model=ExecutionResultOut)

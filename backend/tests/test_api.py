@@ -1,5 +1,6 @@
+import base64
 import io
-import os
+import json
 import sys
 from pathlib import Path
 
@@ -9,7 +10,6 @@ from fastapi.testclient import TestClient
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BACKEND_DIR))
 
-# Use isolated test DB path via env or direct engine? Let's test against app with clean temp DB or existing app.
 from app.main import app
 
 
@@ -32,62 +32,123 @@ def test_health(client: TestClient):
     assert r.json()["status"] == "ok"
 
 
-def test_auth_flow_and_roles(client: TestClient):
-    # Register new student
-    email = "test_student_99@tensorlab.vn"
-    r = client.post(
-        "/api/auth/register",
-        json={"email": email, "full_name": "Học viên Test", "password": "secret123"},
+def test_auth_3_roles_jwt_alg_none_and_isolation(client: TestClient):
+    # Register Student A & Student B
+    email_a = "student_a_iso@tensorlab.vn"
+    email_b = "student_b_iso@tensorlab.vn"
+    for em, name in [(email_a, "Học viên A"), (email_b, "Học viên B")]:
+        r = client.post(
+            "/api/auth/register",
+            json={"email": em, "full_name": name, "password": "secret123", "role": "admin"},
+        )
+        # Even if client tries role='admin', self-registration must force 'student'
+        if r.status_code == 200:
+            assert r.json()["user"]["role"] == "student"
+
+    headers_a = _login(client, email_a, "secret123")
+    headers_b = _login(client, email_b, "secret123")
+
+    # Student A submits a problem; Student B must NOT see Student A's submission in problem history
+    client.post(
+        "/api/problems/softmax-from-scratch/submit",
+        json={"code": "def softmax(x): return x"},
+        headers=headers_a,
     )
-    if r.status_code == 200:
-        token = r.json()["access_token"]
-        headers = {"Authorization": f"Bearer {token}"}
-    else:
-        headers = _login(client, email, "secret123")
+    prob_b = client.get("/api/problems/softmax-from-scratch", headers=headers_b).json()
+    assert len(prob_b["submissions"]) == 0
+    # Hidden tests must NOT leak solution or hidden test code
+    assert prob_b["solution_code"] is None
 
-    me = client.get("/api/auth/me", headers=headers)
-    assert me.status_code == 200
-    assert me.json()["role"] == "student"
+    # Student cannot access instructor or admin endpoints
+    assert client.get("/api/analytics/instructor", headers=headers_a).status_code == 403
+    assert client.get("/api/admin/users", headers=headers_a).status_code == 403
 
-    # Student forbidden on instructor analytics
-    forbidden = client.get("/api/analytics/instructor", headers=headers)
-    assert forbidden.status_code == 403
-
-    # Instructor succeeds
+    # Instructor accesses instructor analytics, NOT admin users
     inst_headers = _login(client, "giangvien@tensorlab.vn", "123456")
-    ok = client.get("/api/analytics/instructor", headers=inst_headers)
-    assert ok.status_code == 200
-    assert ok.json()["summary"]["total_courses"] >= 6
-    assert ok.json()["summary"]["total_problems"] >= 26
+    inst_ok = client.get("/api/analytics/instructor", headers=inst_headers)
+    assert inst_ok.status_code == 200
+    assert inst_ok.json()["summary"]["total_courses"] >= 6
+    assert inst_ok.json()["summary"]["total_problems"] >= 26
+    assert "at_risk_students" in inst_ok.json()
+    assert "recommender_eval" in inst_ok.json()
+    assert client.get("/api/admin/users", headers=inst_headers).status_code == 403
+
+    # Admin accesses both admin users and instructor analytics
+    admin_headers = _login(client, "admin@tensorlab.vn", "123456")
+    users_res = client.get("/api/admin/users", headers=admin_headers)
+    assert users_res.status_code == 200
+    assert any(u["role"] == "admin" for u in users_res.json())
+
+    # Reject JWT alg: none forgery
+    fake_hdr = base64.urlsafe_b64encode(b'{"alg":"none","typ":"JWT"}').rstrip(b"=").decode()
+    fake_pay = base64.urlsafe_b64encode(b'{"sub":"1","role":"admin","exp":9999999999}').rstrip(b"=").decode()
+    forged = f"{fake_hdr}.{fake_pay}."
+    assert client.get("/api/auth/me", headers={"Authorization": f"Bearer {forged}"}).status_code == 401
 
 
-def test_courses_lessons_and_quiz(client: TestClient):
+def test_profile_change_and_forgot_reset_password(client: TestClient):
+    email = "reset_flow_user@tensorlab.vn"
+    client.post(
+        "/api/auth/register",
+        json={"email": email, "full_name": "Reset Tester", "password": "oldpassword"},
+    )
+    h = _login(client, email, "oldpassword")
+
+    # Update profile
+    p_res = client.put("/api/auth/profile", json={"full_name": "Reset Tester Updated"}, headers=h)
+    assert p_res.status_code == 200
+    assert p_res.json()["full_name"] == "Reset Tester Updated"
+
+    # Change password
+    c_res = client.post(
+        "/api/auth/change-password",
+        json={"old_password": "oldpassword", "new_password": "newpassword1"},
+        headers=h,
+    )
+    assert c_res.status_code == 200
+
+    # Forgot & reset password
+    f_res = client.post("/api/auth/forgot-password", json={"email": email})
+    assert f_res.status_code == 200
+    token = f_res.json()["reset_token"]
+    assert token
+
+    r_res = client.post(
+        "/api/auth/reset-password",
+        json={"token": token, "new_password": "finalpassword2"},
+    )
+    assert r_res.status_code == 200
+    h2 = _login(client, email, "finalpassword2")
+    assert client.get("/api/auth/me", headers=h2).status_code == 200
+
+
+def test_courses_enrollment_lessons_and_quiz(client: TestClient):
     headers = _login(client, "hocvien@tensorlab.vn", "123456")
     courses = client.get("/api/courses", headers=headers).json()
     assert len(courses) >= 6
+
+    cid = courses[2]["id"]
+    enr1 = client.post(f"/api/courses/{cid}/enroll", headers=headers)
+    assert enr1.status_code == 200 and enr1.json()["enrolled"] is True
+    enr2 = client.post(f"/api/courses/{cid}/enroll", headers=headers)
+    assert enr2.status_code == 200 and enr2.json()["enrolled"] is False
 
     detail = client.get(f"/api/courses/{courses[0]['slug']}", headers=headers).json()
     assert len(detail["lessons"]) >= 3
     assert len(detail["quizzes"]) >= 1
 
-    # Toggle lesson complete
     les_id = detail["lessons"][0]["id"]
-    t1 = client.post(f"/api/lessons/{les_id}/complete", headers=headers)
-    assert t1.status_code == 200
-    # Toggle back to restore state
-    t2 = client.post(f"/api/lessons/{les_id}/complete", headers=headers)
-    assert t2.status_code == 200
+    assert client.post(f"/api/lessons/{les_id}/complete", headers=headers).status_code == 200
+    assert client.post(f"/api/lessons/{les_id}/complete", headers=headers).status_code == 200
 
-    # Submit quiz
     quiz = detail["quizzes"][0]
     answers = [0] * len(quiz["questions"])
     q_res = client.post(f"/api/quizzes/{quiz['id']}/submit", json={"answers": answers}, headers=headers)
     assert q_res.status_code == 200
-    assert "score" in q_res.json()
     assert len(q_res.json()["details"]) == len(quiz["questions"])
 
 
-def test_datasets_list_preview_and_download(client: TestClient):
+def test_datasets_validation_preview_and_download(client: TestClient):
     ds_list = client.get("/api/datasets").json()
     assert len(ds_list) >= 5
     detail = client.get("/api/datasets/housing_vn").json()
@@ -100,18 +161,63 @@ def test_datasets_list_preview_and_download(client: TestClient):
     assert dl.status_code == 200
     assert "area_m2" in dl.text
 
+    # Reject non-CSV and > 5MB upload
+    inst_headers = _login(client, "giangvien@tensorlab.vn", "123456")
+    bad_ext = client.post(
+        "/api/datasets",
+        data={"slug": "bad_ext", "name": "Bad", "description": "Bad"},
+        files={"file": ("evil.txt", io.BytesIO(b"a,b\n1,2\n"), "text/plain")},
+        headers=inst_headers,
+    )
+    assert bad_ext.status_code == 400
 
-def test_sandbox_security_guard(client: TestClient):
-    for bad_code in [
-        "import os\nprint(os.listdir('.'))",
-        "f = open('secret.txt', 'w')",
-        "__import__('subprocess').run(['echo', 'hi'])",
-    ]:
-        r = client.post("/api/playground/run", json={"code": bad_code})
-        assert r.status_code == 200
-        body = r.json()
-        assert body["status"] == "error"
-        assert "Bảo mật Sandbox" in body["stderr"]
+    too_big = client.post(
+        "/api/datasets",
+        data={"slug": "too_big", "name": "Big", "description": "Big"},
+        files={"file": ("big.csv", io.BytesIO(b"a,b\n" + b"1,2\n" * (1_500_000)), "text/csv")},
+        headers=inst_headers,
+    )
+    assert too_big.status_code == 413
+
+
+def test_sandbox_all_6_attack_vectors(client: TestClient):
+    # 1. Timeout (while True)
+    r_timeout = client.post("/api/playground/run", json={"code": "while True:\n    pass"})
+    assert r_timeout.status_code == 200
+    assert r_timeout.json()["status"] == "timeout"
+
+    # 2. Memory limit (x = [0] * (10**10))
+    r_mem = client.post("/api/playground/run", json={"code": "x = [0] * (10**10)"})
+    assert r_mem.status_code == 200
+    assert r_mem.json()["status"] == "error"
+
+    # 3. Read file via open (blocked by AST)
+    r_open = client.post("/api/playground/run", json={"code": "print(open('../backend/app/main.py').read())"})
+    assert r_open.json()["status"] == "error"
+    assert "Bảo mật Sandbox" in r_open.json()["stderr"]
+
+    # 4. Indirect getattr(__builtins__, '__imp'+'ort__')('os') (blocked by AST)
+    r_attr = client.post(
+        "/api/playground/run",
+        json={"code": "getattr(__builtins__, '__imp' + 'ort__')('os').listdir('.')"},
+    )
+    assert r_attr.json()["status"] == "error"
+    assert "Bảo mật Sandbox" in r_attr.json()["stderr"]
+
+    # 5. Read external file via pandas (blocked by sys.addaudithook)
+    r_pd = client.post(
+        "/api/playground/run",
+        json={"code": r"import pandas as pd; pd.read_csv(r'C:\Windows\win.ini', sep='\t')"},
+    )
+    assert r_pd.status_code == 200
+    assert r_pd.json()["status"] == "error"
+    assert "Bảo mật Sandbox" in r_pd.json()["stderr"]
+
+    # 6. Massive output capped cleanly
+    r_out = client.post("/api/playground/run", json={"code": "for i in range(10**5): print(i)"})
+    assert r_out.status_code == 200
+    assert len(r_out.json()["stdout"]) <= 20100
+    assert "cắt bớt" in r_out.json()["stdout"]
 
 
 def test_playground_matplotlib_and_metrics(client: TestClient):
@@ -149,7 +255,6 @@ def test_all_26_seeded_problems_pass_with_solution_and_fail_with_wrong_code(clie
         sol_code = detail["solution_code"]
         assert sol_code, f"Missing solution_code for {p['slug']}"
 
-        # Submit official solution
         res = client.post(
             f"/api/problems/{p['slug']}/submit",
             json={"code": sol_code},
@@ -160,7 +265,6 @@ def test_all_26_seeded_problems_pass_with_solution_and_fail_with_wrong_code(clie
         assert data["status"] == "passed", f"{p['slug']} failed: {data['stderr']} | {data['test_results']}"
         assert data["score"] == 100.0, f"{p['slug']} score={data['score']}"
 
-        # Submit starter code (should fail < 100)
         bad_res = client.post(
             f"/api/problems/{p['slug']}/submit",
             json={"code": detail["starter_code"]},
@@ -170,20 +274,40 @@ def test_all_26_seeded_problems_pass_with_solution_and_fail_with_wrong_code(clie
         assert bad_res.json()["score"] < 100.0
 
 
-def test_analytics_dashboard_and_recommendations(client: TestClient):
-    headers = _login(client, "hocvien@tensorlab.vn", "123456")
-    r = client.get("/api/analytics/dashboard", headers=headers)
-    assert r.status_code == 200
-    body = r.json()
-    assert len(body["skill_mastery"]) == 8
-    assert isinstance(body["recommendations"], list)
-    assert body["kpis"]["overall_level"] in ("Cơ bản", "Trung cấp", "Nâng cao")
+def test_cold_start_recommender_leaderboard_and_baseline_eval(client: TestClient):
+    # Fresh cold-start student gets valid recommendations & updates after solving
+    cold_email = "cold_start_user@tensorlab.vn"
+    client.post(
+        "/api/auth/register",
+        json={"email": cold_email, "full_name": "Học viên Mới", "password": "password123"},
+    )
+    cold_h = _login(client, cold_email, "password123")
+    d1 = client.get("/api/analytics/dashboard", headers=cold_h).json()
+    assert len(d1["skill_mastery"]) == 8
+    assert len(d1["recommendations"]) > 0
+
+    # Solve softmax-from-scratch -> must no longer recommend it
+    inst_h = _login(client, "giangvien@tensorlab.vn", "123456")
+    sol = client.get("/api/problems/softmax-from-scratch", headers=inst_h).json()["solution_code"]
+    sub = client.post("/api/problems/softmax-from-scratch/submit", json={"code": sol}, headers=cold_h)
+    assert sub.json()["status"] == "passed"
+
+    d2 = client.get("/api/analytics/dashboard", headers=cold_h).json()
+    rec_urls = [r["action_url"] for r in d2["recommendations"]]
+    assert "/problems/softmax-from-scratch" not in rec_urls
+
+    # Leaderboard & Recommender vs Baseline evaluation
+    lb = client.get("/api/analytics/leaderboard").json()
+    assert len(lb) >= 1 and lb[0]["rank"] == 1
+
+    eval_res = client.get("/api/analytics/recommender-eval", headers=inst_h).json()
+    assert eval_res["summary"]["adaptive_precision_at_5"] > eval_res["summary"]["random_precision_at_5"]
+    assert eval_res["summary"]["adaptive_solved_leak_rate"] == 0.0
 
 
 def test_instructor_crud_course_and_dataset(client: TestClient):
     inst_headers = _login(client, "giangvien@tensorlab.vn", "123456")
 
-    # Create & delete course
     c_resp = client.post(
         "/api/courses",
         json={
@@ -198,10 +322,8 @@ def test_instructor_crud_course_and_dataset(client: TestClient):
     )
     assert c_resp.status_code == 201
     cid = c_resp.json()["id"]
-    del_c = client.delete(f"/api/courses/{cid}", headers=inst_headers)
-    assert del_c.status_code == 200
+    assert client.delete(f"/api/courses/{cid}", headers=inst_headers).status_code == 200
 
-    # Upload & delete CSV dataset
     csv_bytes = b"x,y\n1,2\n3,4\n5,6\n"
     u_resp = client.post(
         "/api/datasets",
@@ -217,5 +339,4 @@ def test_instructor_crud_course_and_dataset(client: TestClient):
     )
     assert u_resp.status_code == 201
     ds_id = u_resp.json()["id"]
-    del_ds = client.delete(f"/api/datasets/{ds_id}", headers=inst_headers)
-    assert del_ds.status_code == 200
+    assert client.delete(f"/api/datasets/{ds_id}", headers=inst_headers).status_code == 200

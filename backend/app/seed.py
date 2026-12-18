@@ -9,6 +9,7 @@ from .auth import hash_password
 from .config import DATASETS_DIR
 from .models import (
     Course,
+    CourseEnrollment,
     Dataset,
     Lesson,
     LessonProgress,
@@ -215,9 +216,22 @@ def seed_database(db: Session) -> None:
             streak_days=14,
         )
         db.add(instructor)
+
+    admin = db.query(User).filter(User.email == "admin@tensorlab.vn").first()
+    if not admin:
+        admin = User(
+            email="admin@tensorlab.vn",
+            full_name="Quản trị viên Hệ thống",
+            password_hash=hash_password("123456"),
+            role="admin",
+            xp=1500,
+            streak_days=30,
+        )
+        db.add(admin)
     db.commit()
     db.refresh(student)
     db.refresh(instructor)
+    db.refresh(admin)
 
     # Datasets
     dataset_map: dict[str, Dataset] = {}
@@ -1558,6 +1572,18 @@ def scaled_dot_product_attention(Q: np.ndarray, K: np.ndarray, V: np.ndarray, ma
         problem_objs[prob.slug] = prob
 
     # ---------------- SEED REALISTIC STUDENT PROGRESS ----------------
+    for c_slug in ["math-and-optimization-ml", "supervised-ml-and-evaluation"]:
+        c_obj = course_objs.get(c_slug)
+        if c_obj:
+            exists_enr = (
+                db.query(CourseEnrollment)
+                .filter(CourseEnrollment.user_id == student.id, CourseEnrollment.course_id == c_obj.id)
+                .first()
+            )
+            if not exists_enr:
+                db.add(CourseEnrollment(user_id=student.id, course_id=c_obj.id))
+    db.commit()
+
     if db.query(Submission).filter(Submission.user_id == student.id).count() > 0:
         return
 

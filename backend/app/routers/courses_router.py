@@ -7,7 +7,17 @@ from sqlalchemy.orm import Session
 
 from ..auth import get_current_user, get_optional_user, require_instructor
 from ..database import get_db
-from ..models import Course, Lesson, LessonProgress, Problem, Quiz, QuizAttempt, Submission, User
+from ..models import (
+    Course,
+    CourseEnrollment,
+    Lesson,
+    LessonProgress,
+    Problem,
+    Quiz,
+    QuizAttempt,
+    Submission,
+    User,
+)
 from ..schemas import (
     CourseCreate,
     CourseUpdate,
@@ -27,6 +37,7 @@ def list_courses(
     courses = db.query(Course).order_by(Course.order_index, Course.id).all()
     completed_ids: set[int] = set()
     passed_problem_ids: set[int] = set()
+    enrolled_course_ids: set[int] = set()
     if current_user:
         completed_ids = {
             lp.lesson_id
@@ -38,6 +49,12 @@ def list_courses(
             s.problem_id
             for s in db.query(Submission)
             .filter(Submission.user_id == current_user.id, Submission.status == "passed")
+            .all()
+        }
+        enrolled_course_ids = {
+            e.course_id
+            for e in db.query(CourseEnrollment)
+            .filter(CourseEnrollment.user_id == current_user.id)
             .all()
         }
 
@@ -63,6 +80,7 @@ def list_courses(
                 "completed_lessons": done_lessons,
                 "total_problems": total_problems,
                 "solved_problems": solved_problems,
+                "enrolled": c.id in enrolled_course_ids,
                 "progress_pct": round((done_lessons / total_lessons) * 100, 1) if total_lessons else 0.0,
             }
         )
@@ -82,7 +100,14 @@ def get_course_detail(
     completed_ids: set[int] = set()
     best_problem_scores: dict[int, float] = {}
     quiz_attempts_map: dict[int, QuizAttempt] = {}
+    is_enrolled = False
     if current_user:
+        is_enrolled = (
+            db.query(CourseEnrollment)
+            .filter(CourseEnrollment.user_id == current_user.id, CourseEnrollment.course_id == course.id)
+            .first()
+            is not None
+        )
         completed_ids = {
             lp.lesson_id
             for lp in db.query(LessonProgress)
@@ -174,10 +199,34 @@ def get_course_detail(
         "skill_domain": course.skill_domain,
         "thumbnail_color": course.thumbnail_color,
         "estimated_hours": course.estimated_hours,
+        "enrolled": is_enrolled,
         "lessons": lessons_out,
         "problems": problems_out,
         "quizzes": quizzes_out,
     }
+
+
+@router.post("/courses/{course_id}/enroll")
+def toggle_course_enrollment(
+    course_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    course = db.query(Course).filter(Course.id == course_id).first()
+    if not course:
+        raise HTTPException(status_code=404, detail="Không tìm thấy khóa học.")
+    existing = (
+        db.query(CourseEnrollment)
+        .filter(CourseEnrollment.user_id == current_user.id, CourseEnrollment.course_id == course_id)
+        .first()
+    )
+    if existing:
+        db.delete(existing)
+        db.commit()
+        return {"course_id": course_id, "enrolled": False}
+    db.add(CourseEnrollment(user_id=current_user.id, course_id=course_id))
+    db.commit()
+    return {"course_id": course_id, "enrolled": True}
 
 
 @router.post("/courses", status_code=status.HTTP_201_CREATED)

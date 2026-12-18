@@ -2,7 +2,7 @@ export interface User {
   id: number;
   email: string;
   full_name: string;
-  role: 'student' | 'instructor';
+  role: 'student' | 'instructor' | 'admin';
   xp: number;
   streak_days: number;
   created_at?: string;
@@ -23,6 +23,7 @@ export interface CourseSummary {
   completed_lessons: number;
   total_problems: number;
   solved_problems: number;
+  enrolled?: boolean;
   progress_pct: number;
 }
 
@@ -68,6 +69,7 @@ export interface CourseDetail {
   skill_domain: string;
   thumbnail_color: string;
   estimated_hours: number;
+  enrolled?: boolean;
   lessons: LessonItem[];
   problems: {
     id: number;

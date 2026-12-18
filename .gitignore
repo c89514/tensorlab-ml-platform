@@ -20,3 +20,6 @@ Thumbs.db
 
 # TypeScript incremental build cache
 *.tsbuildinfo
+
+# Runtime generated local JWT signing key
+backend/.secret_key

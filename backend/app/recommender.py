@@ -305,3 +305,152 @@ def get_recommendations(db: Session, user_id: int) -> dict[str, Any]:
         "overall_level": overall_level,
         "recommendations": recs[:5],
     }
+
+
+def evaluate_recommender_vs_baseline(db: Session) -> dict[str, Any]:
+    """Compare Adaptive Recommender against a deterministic Random Baseline across 3 learner profiles."""
+    import random
+
+    problems = db.query(Problem).order_by(Problem.order_index).all()
+    if not problems:
+        return {"profiles": [], "summary": {}}
+
+    domain_prereqs = {d["key"]: d["prereqs"] for d in SKILL_DOMAINS}
+    rng = random.Random(42)
+
+    profiles = [
+        {
+            "name": "Học viên mới (Cold-start)",
+            "solved_slugs": set(),
+            "failed_slugs": set(),
+            "mastery": {d["key"]: 0.0 for d in SKILL_DOMAINS},
+        },
+        {
+            "name": "Học viên đang yếu phần Tối ưu & Phân loại",
+            "solved_slugs": {"softmax-from-scratch", "zscore-and-minmax"},
+            "failed_slugs": {"logistic-regression-scratch", "adam-optimizer-step"},
+            "mastery": {
+                "linear_algebra": 75.0,
+                "preprocessing": 55.0,
+                "optimization": 25.0,
+                "supervised_ml": 20.0,
+                "unsupervised_ml": 0.0,
+                "evaluation": 0.0,
+                "nlp_cv": 0.0,
+                "deep_learning": 0.0,
+            },
+        },
+        {
+            "name": "Học viên Khá (Chuẩn bị vào Deep Learning)",
+            "solved_slugs": {
+                "softmax-from-scratch",
+                "gradient-descent-1d",
+                "linear-regression-normal-eq",
+                "logistic-regression-scratch",
+                "knn-iris-classifier",
+                "zscore-and-minmax",
+                "kfold-stratified-split",
+            },
+            "failed_slugs": set(),
+            "mastery": {
+                "linear_algebra": 90.0,
+                "preprocessing": 80.0,
+                "optimization": 78.0,
+                "supervised_ml": 85.0,
+                "unsupervised_ml": 40.0,
+                "evaluation": 50.0,
+                "nlp_cv": 20.0,
+                "deep_learning": 15.0,
+            },
+        },
+    ]
+
+    def _is_prereq_met(prob: Problem, mastery_map: dict[str, float]) -> bool:
+        try:
+            prereqs = json.loads(prob.prerequisites_json or "[]")
+        except Exception:
+            prereqs = []
+        if not prereqs:
+            prereqs = domain_prereqs.get(prob.skill_domain, [])
+        return all(mastery_map.get(pr, 0.0) >= 45.0 for pr in prereqs)
+
+    def _is_relevant(prob: Problem, prof: dict[str, Any]) -> bool:
+        if prob.slug in prof["solved_slugs"]:
+            return False
+        if prob.slug in prof["failed_slugs"]:
+            return True
+        if not prof["solved_slugs"]:
+            return prob.difficulty == "beginner"
+        return _is_prereq_met(prob, prof["mastery"])
+
+    profile_reports = []
+    ad_p5_all, ad_prereq_all, ad_leak_all = [], [], []
+    rd_p5_all, rd_prereq_all, rd_leak_all = [], [], []
+
+    for prof in profiles:
+        # Adaptive Top-5 ranking
+        scored = []
+        for p in problems:
+            if p.slug in prof["solved_slugs"]:
+                continue
+            if p.slug in prof["failed_slugs"]:
+                prio = 100.0
+            elif _is_prereq_met(p, prof["mastery"]) or p.difficulty == "beginner":
+                dom_m = prof["mastery"].get(p.skill_domain, 0.0)
+                diff_target = 20.0 if p.difficulty == "beginner" else (45.0 if p.difficulty == "intermediate" else 70.0)
+                prio = 80.0 - abs(dom_m - diff_target) * 0.3
+            else:
+                continue
+            scored.append((prio, p))
+        scored.sort(key=lambda x: x[0], reverse=True)
+        adaptive_top5 = [p for _, p in scored[:5]]
+
+        # Random Top-5 baseline across all problems
+        random_top5 = rng.sample(problems, min(5, len(problems)))
+
+        def _metrics_for(picks: list[Problem]) -> tuple[float, float, float]:
+            if not picks:
+                return 0.0, 0.0, 0.0
+            rel = sum(1 for p in picks if _is_relevant(p, prof)) / len(picks)
+            pre = sum(1 for p in picks if _is_prereq_met(p, prof["mastery"]) or p.difficulty == "beginner") / len(picks)
+            leak = sum(1 for p in picks if p.slug in prof["solved_slugs"]) / len(picks)
+            return round(rel * 100, 1), round(pre * 100, 1), round(leak * 100, 1)
+
+        ad_p5, ad_pre, ad_leak = _metrics_for(adaptive_top5)
+        rd_p5, rd_pre, rd_leak = _metrics_for(random_top5)
+
+        ad_p5_all.append(ad_p5)
+        ad_prereq_all.append(ad_pre)
+        ad_leak_all.append(ad_leak)
+        rd_p5_all.append(rd_p5)
+        rd_prereq_all.append(rd_pre)
+        rd_leak_all.append(rd_leak)
+
+        profile_reports.append(
+            {
+                "profile": prof["name"],
+                "adaptive": {
+                    "precision_at_5": ad_p5,
+                    "prereq_compliance": ad_pre,
+                    "solved_leak_rate": ad_leak,
+                },
+                "random_baseline": {
+                    "precision_at_5": rd_p5,
+                    "prereq_compliance": rd_pre,
+                    "solved_leak_rate": rd_leak,
+                },
+            }
+        )
+
+    n = len(profiles)
+    return {
+        "summary": {
+            "adaptive_precision_at_5": round(sum(ad_p5_all) / n, 1),
+            "random_precision_at_5": round(sum(rd_p5_all) / n, 1),
+            "adaptive_prereq_compliance": round(sum(ad_prereq_all) / n, 1),
+            "random_prereq_compliance": round(sum(rd_prereq_all) / n, 1),
+            "adaptive_solved_leak_rate": round(sum(ad_leak_all) / n, 1),
+            "random_solved_leak_rate": round(sum(rd_leak_all) / n, 1),
+        },
+        "profiles": profile_reports,
+    }

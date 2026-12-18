@@ -1,0 +1,21 @@
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      - TENSORLAB_SECRET_KEY=${TENSORLAB_SECRET_KEY:-}
+    volumes:
+      - tensorlab_data:/app/data
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_PROXY=http://backend:8000
+    depends_on:
+      - backend
+
+volumes:
+  tensorlab_data:

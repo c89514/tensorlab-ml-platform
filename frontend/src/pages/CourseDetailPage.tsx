@@ -115,6 +115,12 @@ export function CourseDetailPage() {
     }
   };
 
+  const handleToggleEnroll = async () => {
+    if (!course || !user) return;
+    await apiFetch(`/courses/${course.id}/enroll`, { method: 'POST' });
+    loadCourse();
+  };
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3 pb-4 border-b border-slate-200">
@@ -129,8 +135,23 @@ export function CourseDetailPage() {
             {course.title}
           </h1>
         </div>
-        <div className="text-[13px] font-medium text-slate-600 tabular-nums">
-          {LEVEL_LABELS[course.level] || course.level} · {course.estimated_hours} giờ
+        <div className="flex items-center gap-3">
+          <span className="text-[13px] font-medium text-slate-600 tabular-nums">
+            {LEVEL_LABELS[course.level] || course.level} · {course.estimated_hours} giờ
+          </span>
+          {user && (
+            <button
+              type="button"
+              onClick={handleToggleEnroll}
+              className={`px-3.5 py-1.5 rounded-lg text-[13px] font-semibold transition-colors ease-lab ${
+                course.enrolled
+                  ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                  : 'bg-[#1D4ED8] hover:bg-[#1E40AF] text-white'
+              }`}
+            >
+              {course.enrolled ? 'Đã ghi danh' : 'Ghi danh khóa học'}
+            </button>
+          )}
         </div>
       </div>
 

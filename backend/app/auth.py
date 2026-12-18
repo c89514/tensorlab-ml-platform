@@ -66,6 +66,9 @@ def decode_access_token(token: str) -> dict:
         if len(parts) != 3:
             raise ValueError("Invalid token format")
         header_b64, payload_b64, sig_b64 = parts
+        header = json.loads(_b64url_decode(header_b64).decode("utf-8"))
+        if header.get("alg") != "HS256":
+            raise ValueError("Unsupported JWT algorithm")
         signing_input = f"{header_b64}.{payload_b64}".encode("ascii")
         expected_sig = hmac.new(SECRET_KEY.encode("utf-8"), signing_input, hashlib.sha256).digest()
         actual_sig = _b64url_decode(sig_b64)
@@ -114,9 +117,18 @@ def get_current_user(
 
 
 def require_instructor(user: User = Depends(get_current_user)) -> User:
-    if user.role != "instructor":
+    if user.role not in ("instructor", "admin"):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Chỉ giảng viên mới có quyền thực hiện thao tác này.",
+            detail="Chỉ giảng viên hoặc quản trị viên mới có quyền thực hiện thao tác này.",
+        )
+    return user
+
+
+def require_admin(user: User = Depends(get_current_user)) -> User:
+    if user.role != "admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Chỉ quản trị viên mới có quyền truy cập chức năng này.",
         )
     return user

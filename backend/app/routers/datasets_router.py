@@ -6,7 +6,7 @@ from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
 from ..auth import require_instructor
-from ..config import DATASETS_DIR
+from ..config import DATASETS_DIR, MAX_CSV_UPLOAD_BYTES
 from ..database import get_db
 from ..models import Dataset, User
 
@@ -122,7 +122,17 @@ async def upload_dataset(
     if db.query(Dataset).filter(Dataset.slug == clean_slug).first():
         raise HTTPException(status_code=400, detail="Slug dữ liệu đã tồn tại.")
 
+    if not file.filename or not file.filename.lower().endswith(".csv"):
+        raise HTTPException(status_code=400, detail="Chỉ chấp nhận tệp định dạng .csv.")
+
     raw = await file.read()
+    if len(raw) > MAX_CSV_UPLOAD_BYTES:
+        raise HTTPException(
+            status_code=413,
+            detail=f"Dung lượng tệp vượt quá giới hạn {MAX_CSV_UPLOAD_BYTES // (1024 * 1024)} MB.",
+        )
+    if len(raw) == 0:
+        raise HTTPException(status_code=400, detail="Tệp CSV rỗng.")
     filename = f"{clean_slug}.csv"
     save_path = DATASETS_DIR / filename
     save_path.write_bytes(raw)

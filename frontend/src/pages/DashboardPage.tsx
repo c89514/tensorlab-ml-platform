@@ -15,9 +15,20 @@ import { useAuth } from '../AuthContext';
 import { SkillRadarChart } from '../components/SkillRadarChart';
 import { DashboardData } from '../types';
 
+interface LeaderboardEntry {
+  rank: number;
+  user_id: number;
+  full_name: string;
+  xp: number;
+  streak_days: number;
+  solved_problems: number;
+  avg_score: number;
+}
+
 export function DashboardPage() {
   const { user } = useAuth();
   const [data, setData] = useState<DashboardData | null>(null);
+  const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -28,6 +39,9 @@ export function DashboardPage() {
     apiFetch<DashboardData>('/analytics/dashboard')
       .then(setData)
       .finally(() => setLoading(false));
+    apiFetch<LeaderboardEntry[]>('/analytics/leaderboard')
+      .then(setLeaderboard)
+      .catch(() => {});
   }, [user]);
 
   if (!user) {
@@ -294,6 +308,44 @@ export function DashboardPage() {
           </div>
         </div>
       </div>
+
+      {/* Leaderboard */}
+      {leaderboard.length > 0 && (
+        <div className="bg-white border border-slate-200 rounded-xl p-5">
+          <h2 className="text-[16px] font-bold text-slate-950 mb-3">
+            Bảng xếp hạng học viên (Leaderboard)
+          </h2>
+          <div className="overflow-x-auto">
+            <table className="w-full text-[13px] text-left tabular-nums">
+              <thead>
+                <tr className="border-b border-slate-200 text-slate-500 font-medium">
+                  <th className="py-2.5 pr-3">Hạng</th>
+                  <th className="py-2.5 px-2">Học viên</th>
+                  <th className="py-2.5 px-2">Bài đã giải</th>
+                  <th className="py-2.5 px-2">Điểm TB</th>
+                  <th className="py-2.5 px-2">Chuỗi ngày</th>
+                  <th className="py-2.5 pl-2 text-right">Tổng XP</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {leaderboard.map((row) => (
+                  <tr
+                    key={row.user_id}
+                    className={row.user_id === data.user.id ? 'bg-blue-50/60' : 'hover:bg-slate-50'}
+                  >
+                    <td className="py-2.5 pr-3 font-bold text-slate-900">#{row.rank}</td>
+                    <td className="py-2.5 px-2 font-semibold text-slate-900">{row.full_name}</td>
+                    <td className="py-2.5 px-2 text-slate-700">{row.solved_problems}</td>
+                    <td className="py-2.5 px-2 text-slate-700">{row.avg_score}</td>
+                    <td className="py-2.5 px-2 text-slate-600">{row.streak_days} ngày</td>
+                    <td className="py-2.5 pl-2 text-right font-bold text-[#1D4ED8]">{row.xp} XP</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

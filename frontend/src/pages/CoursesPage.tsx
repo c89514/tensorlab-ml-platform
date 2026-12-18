@@ -14,7 +14,10 @@ export function CoursesPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  const filtered = courses.filter((c) => levelFilter === 'all' || c.level === levelFilter);
+  const filtered = courses.filter((c) => {
+    if (levelFilter === 'enrolled') return Boolean(c.enrolled);
+    return levelFilter === 'all' || c.level === levelFilter;
+  });
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
@@ -29,9 +32,10 @@ export function CoursesPage() {
         </div>
 
         {/* Connected Segmented Toggle */}
-        <div className="inline-flex bg-slate-100 p-1 rounded-lg border border-slate-200 self-start">
+        <div className="inline-flex bg-slate-100 p-1 rounded-lg border border-slate-200 self-start overflow-x-auto">
           {[
             { k: 'all', label: 'Tất cả' },
+            { k: 'enrolled', label: 'Khóa học của tôi' },
             { k: 'beginner', label: 'Cơ bản' },
             { k: 'intermediate', label: 'Trung cấp' },
             { k: 'advanced', label: 'Nâng cao' },
@@ -88,6 +92,7 @@ export function CoursesPage() {
                   <div className="pt-2 flex items-center justify-between text-[13px] text-slate-500 tabular-nums">
                     <span>
                       {c.total_lessons} bài giảng · {c.total_problems} bài tập
+                      {c.enrolled ? ' · Đã ghi danh' : ''}
                     </span>
                     <span>{c.estimated_hours} giờ học</span>
                   </div>

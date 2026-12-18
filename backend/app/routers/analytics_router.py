@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 from ..auth import get_current_user, require_instructor
 from ..database import get_db
 from ..models import Course, Lesson, LessonProgress, Problem, QuizAttempt, Submission, User
-from ..recommender import DOMAIN_LABELS, get_recommendations
+from ..recommender import DOMAIN_LABELS, evaluate_recommender_vs_baseline, get_recommendations
 
 router = APIRouter(prefix="/api/analytics", tags=["Analytics"])
 
@@ -122,6 +122,39 @@ def get_student_dashboard(
     }
 
 
+@router.get("/leaderboard")
+def get_leaderboard(db: Session = Depends(get_db)):
+    students = db.query(User).filter(User.role == "student").all()
+    subs = db.query(Submission).all()
+    board = []
+    for st in students:
+        st_subs = [s for s in subs if s.user_id == st.id]
+        solved = len({s.problem_id for s in st_subs if s.status == "passed"})
+        avg_score = round(sum(s.score for s in st_subs) / len(st_subs), 1) if st_subs else 0.0
+        board.append(
+            {
+                "user_id": st.id,
+                "full_name": st.full_name,
+                "xp": st.xp,
+                "streak_days": st.streak_days,
+                "solved_problems": solved,
+                "avg_score": avg_score,
+            }
+        )
+    board.sort(key=lambda r: (-r["xp"], -r["solved_problems"], -r["avg_score"]))
+    for idx, item in enumerate(board, start=1):
+        item["rank"] = idx
+    return board[:20]
+
+
+@router.get("/recommender-eval")
+def get_recommender_evaluation(
+    db: Session = Depends(get_db),
+    _instructor: User = Depends(require_instructor),
+):
+    return evaluate_recommender_vs_baseline(db)
+
+
 @router.get("/instructor")
 def get_instructor_analytics(
     db: Session = Depends(get_db),
@@ -166,6 +199,24 @@ def get_instructor_analytics(
         for s in submissions[:15]
     ]
 
+    at_risk_students = []
+    for st in students:
+        st_subs = [s for s in submissions if s.user_id == st.id]
+        solved_cnt = len({s.problem_id for s in st_subs if s.status == "passed"})
+        avg_st = round(sum(s.score for s in st_subs) / len(st_subs), 1) if st_subs else 0.0
+        if solved_cnt < 2 or (st_subs and avg_st < 65.0):
+            at_risk_students.append(
+                {
+                    "id": st.id,
+                    "full_name": st.full_name,
+                    "email": st.email,
+                    "xp": st.xp,
+                    "solved_problems": solved_cnt,
+                    "submissions_count": len(st_subs),
+                    "avg_score": avg_st,
+                }
+            )
+
     return {
         "summary": {
             "total_students": len(students),
@@ -180,4 +231,6 @@ def get_instructor_analytics(
         },
         "problem_stats": problem_stats,
         "recent_submissions": recent_subs,
+        "at_risk_students": at_risk_students,
+        "recommender_eval": evaluate_recommender_vs_baseline(db),
     }
