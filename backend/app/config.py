@@ -3,7 +3,9 @@ import secrets
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-DB_PATH = BASE_DIR / "tensorlab.db"
+_env_db_path = os.environ.get("TENSORLAB_DB_PATH", "").strip()
+DB_PATH = Path(_env_db_path).resolve() if _env_db_path else (BASE_DIR / "tensorlab.db")
+DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 DATASETS_DIR = BASE_DIR / "datasets"
 DATASETS_DIR.mkdir(parents=True, exist_ok=True)
 

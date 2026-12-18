@@ -1,22 +1,35 @@
 import base64
 import io
 import json
+import os
+import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import create_engine, inspect, text
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BACKEND_DIR))
 
+_TEST_DB_DIR = Path(tempfile.mkdtemp(prefix="tensorlab_pytest_"))
+os.environ["TENSORLAB_DB_PATH"] = str(_TEST_DB_DIR / "test_tensorlab.db")
+
+from app import config as app_config
+from app.database import engine, init_db
 from app.main import app
 
 
 @pytest.fixture(scope="module")
 def client():
-    with TestClient(app) as c:
-        yield c
+    try:
+        with TestClient(app) as c:
+            yield c
+    finally:
+        engine.dispose()
+        shutil.rmtree(_TEST_DB_DIR, ignore_errors=True)
 
 
 def _login(client: TestClient, email: str, password: str) -> dict:
@@ -27,6 +40,8 @@ def _login(client: TestClient, email: str, password: str) -> dict:
 
 
 def test_health(client: TestClient):
+    assert app_config.DB_PATH.name == "test_tensorlab.db"
+    assert app_config.DB_PATH != (BACKEND_DIR / "tensorlab.db").resolve()
     r = client.get("/api/health")
     assert r.status_code == 200
     assert r.json()["status"] == "ok"
@@ -413,3 +428,55 @@ def test_instructor_crud_course_and_dataset(client: TestClient):
     assert u_resp.status_code == 201
     ds_id = u_resp.json()["id"]
     assert client.delete(f"/api/datasets/{ds_id}", headers=inst_headers).status_code == 200
+
+
+def test_sqlite_auto_migration_preserves_existing_users(tmp_path):
+    legacy_db = tmp_path / "legacy.db"
+    legacy_engine = create_engine(
+        f"sqlite:///{legacy_db.as_posix()}",
+        connect_args={"check_same_thread": False},
+    )
+    try:
+        with legacy_engine.begin() as conn:
+            conn.execute(
+                text(
+                    """
+                    CREATE TABLE users (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        email VARCHAR(255) NOT NULL UNIQUE,
+                        full_name VARCHAR(255) NOT NULL,
+                        password_hash VARCHAR(512) NOT NULL,
+                        role VARCHAR(32) NOT NULL DEFAULT 'student',
+                        xp INTEGER NOT NULL DEFAULT 0,
+                        streak_days INTEGER NOT NULL DEFAULT 1,
+                        created_at DATETIME
+                    )
+                    """
+                )
+            )
+            conn.execute(
+                text(
+                    """
+                    INSERT INTO users (email, full_name, password_hash, role, xp, streak_days)
+                    VALUES ('legacy@tensorlab.vn', 'Legacy User', 'hash', 'student', 42, 3)
+                    """
+                )
+            )
+
+        init_db(legacy_engine)
+
+        col_names = {c["name"] for c in inspect(legacy_engine).get_columns("users")}
+        assert "onboarding_completed" in col_names
+        assert "placement_level" in col_names
+
+        with legacy_engine.connect() as conn:
+            row = conn.execute(
+                text("SELECT email, xp, onboarding_completed, placement_level FROM users WHERE email = 'legacy@tensorlab.vn'")
+            ).fetchone()
+        assert row is not None
+        assert row[0] == "legacy@tensorlab.vn"
+        assert row[1] == 42
+        assert row[2] == 0
+        assert row[3] == ""
+    finally:
+        legacy_engine.dispose()
